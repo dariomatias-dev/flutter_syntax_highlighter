@@ -27,66 +27,86 @@ import 'package:flutter_syntax_highlighter/src/themes/vs_code_light_theme.dart';
 import 'package:flutter_syntax_highlighter/src/themes/xcode_dark_theme.dart';
 import 'package:flutter_syntax_highlighter/src/themes/xcode_light_theme.dart';
 
-class SyntaxThemes {
-  SyntaxThemes._();
+/// The color schemes bundled with the package.
+abstract final class SyntaxThemes {
+  /// The A11y Dark theme.
+  static const SyntaxColorSchema a11yDark = A11yDarkTheme();
 
-  static final SyntaxColorSchema a11yDark = const A11yDarkTheme();
+  /// The A11y Light theme.
+  static const SyntaxColorSchema a11yLight = A11yLightTheme();
 
-  static final SyntaxColorSchema a11yLight = const A11yLightTheme();
+  /// The Android Studio Dark theme.
+  static const SyntaxColorSchema androidstudioDark = AndroidStudioDarkTheme();
 
-  static final SyntaxColorSchema androidstudioDark =
-      const AndroidStudioDarkTheme();
+  /// The Android Studio Light theme.
+  static const SyntaxColorSchema androidstudioLight = AndroidStudioLightTheme();
 
-  static final SyntaxColorSchema androidstudioLight =
-      const AndroidStudioLightTheme();
+  /// The Atom One Dark theme.
+  static const SyntaxColorSchema atomOneDark = AtomOneDarkTheme();
 
-  static final SyntaxColorSchema atomOneDark = const AtomOneDarkTheme();
+  /// The Atom One Light theme.
+  static const SyntaxColorSchema atomOneLight = AtomOneLightTheme();
 
-  static final SyntaxColorSchema atomOneLight = const AtomOneLightTheme();
+  /// The Cobalt2 theme.
+  static const SyntaxColorSchema cobalt2 = Cobalt2Theme();
 
-  static final SyntaxColorSchema cobalt2 = const Cobalt2Theme();
+  /// The Dark High Contrast theme.
+  static const SyntaxColorSchema darkHighContrast = DarkHighContrastTheme();
 
-  static final SyntaxColorSchema darkHighContrast =
-      const DarkHighContrastTheme();
+  /// The Dracula theme.
+  static const SyntaxColorSchema dracula = DraculaTheme();
 
-  static final SyntaxColorSchema dracula = const DraculaTheme();
+  /// The GitHub Dark theme.
+  static const SyntaxColorSchema githubDark = GitHubDarkTheme();
 
-  static final SyntaxColorSchema githubDark = const GitHubDarkTheme();
+  /// The GitHub Light theme.
+  static const SyntaxColorSchema githubLight = GitHubLightTheme();
 
-  static final SyntaxColorSchema githubLight = const GitHubLightTheme();
+  /// The Light High Contrast theme.
+  static const SyntaxColorSchema lightHighContrast = LightHighContrastTheme();
 
-  static final SyntaxColorSchema lightHighContrast =
-      const LightHighContrastTheme();
+  /// The Material Oceanic theme.
+  static const SyntaxColorSchema materialOceanic = MaterialOceanicTheme();
 
-  static final SyntaxColorSchema materialOceanic = const MaterialOceanicTheme();
+  /// The Monokai theme.
+  static const SyntaxColorSchema monokai = MonokaiTheme();
 
-  static final SyntaxColorSchema monokai = const MonokaiTheme();
+  /// The Night Owl theme.
+  static const SyntaxColorSchema nightOwl = NightOwlTheme();
 
-  static final SyntaxColorSchema nightOwl = const NightOwlTheme();
+  /// The Nord theme.
+  static const SyntaxColorSchema nord = NordTheme();
 
-  static final SyntaxColorSchema nord = const NordTheme();
+  /// The One Dark Pro theme.
+  static const SyntaxColorSchema oneDarkPro = OneDarkProTheme();
 
-  static final SyntaxColorSchema oneDarkPro = const OneDarkProTheme();
+  /// The Panda Syntax theme.
+  static const SyntaxColorSchema pandaSyntax = PandaSyntaxTheme();
 
-  static final SyntaxColorSchema pandaSyntax = const PandaSyntaxTheme();
+  /// The Solarized Dark theme.
+  static const SyntaxColorSchema solarizedDark = SolarizedDarkTheme();
 
-  static final SyntaxColorSchema solarizedDark = const SolarizedDarkTheme();
+  /// The Solarized Light theme.
+  static const SyntaxColorSchema solarizedLight = SolarizedLightTheme();
 
-  static final SyntaxColorSchema solarizedLight = const SolarizedLightTheme();
+  /// The Stack Overflow Dark theme.
+  static const SyntaxColorSchema stackoverflowDark = StackOverflowDarkTheme();
 
-  static final SyntaxColorSchema stackoverflowDark =
-      const StackOverflowDarkTheme();
+  /// The Stack Overflow Light theme.
+  static const SyntaxColorSchema stackoverflowLight = StackOverflowLightTheme();
 
-  static final SyntaxColorSchema stackoverflowLight =
-      const StackOverflowLightTheme();
+  /// The SynthWave '84 theme.
+  static const SyntaxColorSchema synthwave84 = SynthWave84Theme();
 
-  static final SyntaxColorSchema synthwave84 = const SynthWave84Theme();
+  /// The VS Code Dark theme.
+  static const SyntaxColorSchema vsCodeDark = VSCodeDarkTheme();
 
-  static final SyntaxColorSchema vsCodeDark = const VSCodeDarkTheme();
+  /// The VS Code Light theme.
+  static const SyntaxColorSchema vsCodeLight = VSCodeLightTheme();
 
-  static final SyntaxColorSchema vsCodeLight = const VSCodeLightTheme();
+  /// The Xcode Dark theme.
+  static const SyntaxColorSchema xcodeDark = XcodeDarkTheme();
 
-  static final SyntaxColorSchema xcodeDark = const XcodeDarkTheme();
-
-  static final SyntaxColorSchema xcodeLight = const XcodeLightTheme();
+  /// The Xcode Light theme.
+  static const SyntaxColorSchema xcodeLight = XcodeLightTheme();
 }
