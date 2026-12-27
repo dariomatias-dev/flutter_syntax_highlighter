@@ -27,6 +27,9 @@ class SyntaxHighlighter extends StatefulWidget {
     this.fontFamily = 'monospace',
     this.softWrap = true,
     this.highlightedLines = const {},
+    this.showBackground = false,
+    this.padding = EdgeInsets.zero,
+    this.borderRadius = BorderRadius.zero,
   });
 
   /// The Dart/Flutter source code to be highlighted.
@@ -71,6 +74,15 @@ class SyntaxHighlighter extends StatefulWidget {
 
   /// Lines to emphasize, identified by their displayed line number.
   final Set<int> highlightedLines;
+
+  /// Whether to paint [SyntaxColorSchema.backgroundColor] behind the code.
+  final bool showBackground;
+
+  /// Space around the code, inside the background.
+  final EdgeInsetsGeometry padding;
+
+  /// Corner radius of the background.
+  final BorderRadiusGeometry borderRadius;
 
   @override
   State<SyntaxHighlighter> createState() => _SyntaxHighlighterState();
@@ -194,7 +206,16 @@ class _SyntaxHighlighterState extends State<SyntaxHighlighter> {
     );
     if (widget.enableCodeSelection) content = SelectionArea(child: content);
 
-    return content;
+    content = Padding(padding: widget.padding, child: content);
+
+    final background = schema.backgroundColor;
+    if (widget.showBackground && background != null) {
+      content = ColoredBox(color: background, child: content);
+    }
+
+    return widget.borderRadius == BorderRadius.zero
+        ? content
+        : ClipRRect(borderRadius: widget.borderRadius, child: content);
   }
 
   Widget _buildWrapped(

@@ -363,6 +363,35 @@ void main() {
     expect(await selectAll(tester), 'final x = 1;');
   });
 
+  testWidgets('background is opt-in and rounded', (tester) async {
+    final background = find.byWidgetPredicate(
+      (w) =>
+          w is ColoredBox &&
+          w.color == SyntaxThemes.vsCodeLight.backgroundColor,
+    );
+    final inside = find.descendant(
+      of: find.byType(SyntaxHighlighter),
+      matching: background,
+    );
+
+    await tester.pumpWidget(_app(const SyntaxHighlighter(code: 'a')));
+    expect(inside, findsNothing);
+
+    await tester.pumpWidget(
+      _app(
+        const SyntaxHighlighter(
+          code: 'a',
+          showBackground: true,
+          padding: EdgeInsets.all(10),
+          borderRadius: BorderRadius.all(Radius.circular(8)),
+        ),
+      ),
+    );
+    expect(inside, findsOneWidget);
+    expect(tester.getSize(inside).height, 19 + 20);
+    expect(find.byType(ClipRRect), findsOneWidget);
+  });
+
   testWidgets('is only as tall as the code', (tester) async {
     for (final softWrap in [true, false]) {
       await tester.pumpWidget(
