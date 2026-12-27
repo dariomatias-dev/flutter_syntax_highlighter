@@ -131,34 +131,40 @@ void main() {
   }
 
   group('selection copies the original code', () {
-    testWidgets('within a chunk', (tester) async {
-      await tester.pumpWidget(_app(SyntaxHighlighter(code: _code)));
-      final expected = _code.substring(1, _code.indexOf('var s') + 1);
+    for (final softWrap in [true, false]) {
+      testWidgets('softWrap: $softWrap', (tester) async {
+        await tester.pumpWidget(
+          _app(SyntaxHighlighter(code: _code, softWrap: softWrap)),
+        );
+        final expected = _code.substring(1, _code.indexOf('var s') + 1);
 
-      expect(await selectAll(tester), _code);
-      expect(await drag(tester, (1, 0), (3, 6)), expected);
-      expect(await drag(tester, (3, 6), (1, 0)), expected);
-    });
+        expect(await selectAll(tester), _code);
+        expect(await drag(tester, (1, 0), (3, 6)), expected);
+        expect(await drag(tester, (3, 6), (1, 0)), expected);
+      });
 
-    testWidgets('across chunks', (tester) async {
-      final code = '${_lines(99)}\n\n\n${_lines(150)}';
-      await tester.pumpWidget(_app(SyntaxHighlighter(code: code)));
-      expect(_paragraphs(tester).length, 3);
-      expect(await selectAll(tester), code);
+      testWidgets('across chunks, softWrap: $softWrap', (tester) async {
+        final code = '${_lines(99)}\n\n\n${_lines(150)}';
+        await tester.pumpWidget(
+          _app(SyntaxHighlighter(code: code, softWrap: softWrap)),
+        );
+        expect(_paragraphs(tester).length, 3);
+        expect(await selectAll(tester), code);
 
-      final lines = code.split('\n');
-      await tester.drag(
-        find.byType(SingleChildScrollView).first,
-        const Offset(0, -1750),
-      );
-      final expected = [
-        lines[97].substring(1),
-        ...lines.sublist(98, 103),
-        lines[103].substring(0, 3),
-      ].join('\n');
-      expect(await drag(tester, (1, 97), (3, 103)), expected);
-      expect(await drag(tester, (3, 103), (1, 97)), expected);
-    });
+        final lines = code.split('\n');
+        await tester.drag(
+          find.byType(SingleChildScrollView).first,
+          const Offset(0, -1750),
+        );
+        final expected = [
+          lines[97].substring(1),
+          ...lines.sublist(98, 103),
+          lines[103].substring(0, 3),
+        ].join('\n');
+        expect(await drag(tester, (1, 97), (3, 103)), expected);
+        expect(await drag(tester, (3, 103), (1, 97)), expected);
+      });
+    }
 
     testWidgets('after the code changes', (tester) async {
       await tester.pumpWidget(_app(const SyntaxHighlighter(code: 'a')));
@@ -298,6 +304,25 @@ void main() {
     });
   });
 
+  testWidgets('scrolls horizontally without wrapping', (tester) async {
+    await tester.pumpWidget(
+      _app(SyntaxHighlighter(code: 'x' * 200, softWrap: false)),
+    );
+    expect(_paragraphs(tester).single.size, const Size(200 * _glyph, 19));
+
+    final horizontal = find.byWidgetPredicate(
+      (w) => w is SingleChildScrollView && w.scrollDirection == Axis.horizontal,
+    );
+    final gutter = tester.getTopLeft(find.byType(CodeChunkView));
+    await tester.drag(horizontal, const Offset(-300, 0));
+    await tester.pump();
+    expect(
+      _paragraphs(tester).single.localToGlobal(Offset.zero).dx,
+      isNegative,
+    );
+    expect(tester.getTopLeft(find.byType(CodeChunkView)), gutter);
+  });
+
   testWidgets('updates colors when the theme changes', (tester) async {
     await tester.pumpWidget(
       _app(const SyntaxHighlighter(code: 'final x = 1;')),
@@ -312,30 +337,36 @@ void main() {
   });
 
   testWidgets('is only as tall as the code', (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        home: Align(
-          alignment: Alignment.topLeft,
-          child: SyntaxHighlighter(code: 'a\nb'),
+    for (final softWrap in [true, false]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Align(
+            alignment: Alignment.topLeft,
+            child: SyntaxHighlighter(code: 'a\nb', softWrap: softWrap),
+          ),
         ),
-      ),
-    );
-    expect(tester.getSize(find.byType(SyntaxHighlighter)).height, 38);
+      );
+      expect(tester.getSize(find.byType(SyntaxHighlighter)).height, 38);
+    }
   });
 
   testWidgets('supports intrinsic and right-to-left layouts', (tester) async {
-    await tester.pumpWidget(
-      _app(
-        Directionality(
-          textDirection: TextDirection.rtl,
-          child: IntrinsicHeight(child: SyntaxHighlighter(code: 'a\nb')),
+    for (final softWrap in [true, false]) {
+      await tester.pumpWidget(
+        _app(
+          Directionality(
+            textDirection: TextDirection.rtl,
+            child: IntrinsicHeight(
+              child: SyntaxHighlighter(code: 'a\nb', softWrap: softWrap),
+            ),
+          ),
         ),
-      ),
-    );
-    expect(tester.takeException(), isNull);
-    expect(
-      _paragraphs(tester).single.localToGlobal(Offset.zero).dx,
-      _glyph + 8,
-    );
+      );
+      expect(tester.takeException(), isNull);
+      expect(
+        _paragraphs(tester).single.localToGlobal(Offset.zero).dx,
+        _glyph + 8,
+      );
+    }
   });
 }

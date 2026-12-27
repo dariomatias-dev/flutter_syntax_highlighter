@@ -25,6 +25,7 @@ class SyntaxHighlighter extends StatefulWidget {
     this.maxCharCount,
     this.lineNumberOffset = 1,
     this.fontFamily = 'monospace',
+    this.softWrap = true,
   });
 
   /// The Dart/Flutter source code to be highlighted.
@@ -64,6 +65,9 @@ class SyntaxHighlighter extends StatefulWidget {
   /// Common monospaced fonts are used when it is not available.
   final String fontFamily;
 
+  /// Whether long lines wrap. When false, the code scrolls horizontally.
+  final bool softWrap;
+
   @override
   State<SyntaxHighlighter> createState() => _SyntaxHighlighterState();
 }
@@ -80,6 +84,7 @@ class _SyntaxHighlighterState extends State<SyntaxHighlighter> {
   ];
 
   final _selectionDelegate = CodeSelectionDelegate();
+  final _scrollController = ScrollController();
 
   late String _displayedCode;
   late List<SyntaxToken> _tokens;
@@ -105,6 +110,7 @@ class _SyntaxHighlighterState extends State<SyntaxHighlighter> {
   @override
   void dispose() {
     _selectionDelegate.dispose();
+    _scrollController.dispose();
     super.dispose();
   }
 
@@ -174,17 +180,79 @@ class _SyntaxHighlighterState extends State<SyntaxHighlighter> {
 
     Widget content = Directionality(
       textDirection: TextDirection.ltr,
-      child: _buildCode(schema, metrics, decoration),
+      child: widget.softWrap
+          ? _buildWrapped(schema, metrics, decoration)
+          : _buildScrollable(schema, metrics, decoration),
     );
     if (widget.enableCodeSelection) content = SelectionArea(child: content);
 
     return content;
   }
 
-  Widget _buildCode(
+  Widget _buildWrapped(
     SyntaxColorSchema schema,
     CodeTextMetrics metrics,
     CodeLineDecoration decoration,
+  ) {
+    return _buildSelectable(
+      CrossAxisAlignment.stretch,
+      (chunk, registrar, selectionColor) => CodeChunkView(
+        chunk: chunk,
+        decoration: decoration,
+        child: _buildText(chunk, schema, metrics, registrar, selectionColor),
+      ),
+    );
+  }
+
+  /// Scrolls the code horizontally while the line numbers stay in place.
+  Widget _buildScrollable(
+    SyntaxColorSchema schema,
+    CodeTextMetrics metrics,
+    CodeLineDecoration decoration,
+  ) {
+    return Stack(
+      children: [
+        Positioned.fill(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final chunk in _chunks)
+                CodeChunkView(chunk: chunk, decoration: decoration),
+            ],
+          ),
+        ),
+        Padding(
+          padding: EdgeInsets.only(left: decoration.gutterWidth),
+          child: Scrollbar(
+            controller: _scrollController,
+            child: SingleChildScrollView(
+              controller: _scrollController,
+              scrollDirection: Axis.horizontal,
+              child: _buildSelectable(
+                CrossAxisAlignment.start,
+                (chunk, registrar, selectionColor) => _buildText(
+                  chunk,
+                  schema,
+                  metrics,
+                  registrar,
+                  selectionColor,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSelectable(
+    CrossAxisAlignment alignment,
+    Widget Function(
+      CodeChunk chunk,
+      SelectionRegistrar? registrar,
+      Color selectionColor,
+    )
+    buildChunk,
   ) {
     return SelectionContainer(
       delegate: _selectionDelegate,
@@ -197,20 +265,10 @@ class _SyntaxHighlighterState extends State<SyntaxHighlighter> {
 
           return Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: alignment,
             children: [
               for (final chunk in _chunks)
-                CodeChunkView(
-                  chunk: chunk,
-                  decoration: decoration,
-                  child: _buildText(
-                    chunk,
-                    schema,
-                    metrics,
-                    registrar,
-                    selectionColor,
-                  ),
-                ),
+                buildChunk(chunk, registrar, selectionColor),
             ],
           );
         },
@@ -232,6 +290,7 @@ class _SyntaxHighlighterState extends State<SyntaxHighlighter> {
         style: metrics.style.copyWith(color: schema.baseColor),
         children: [chunk.span],
       ),
+      softWrap: widget.softWrap,
       strutStyle: metrics.strutStyle,
       textScaler: metrics.textScaler,
       selectionRegistrar: registrar,
