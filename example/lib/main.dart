@@ -46,6 +46,15 @@ class _CounterPageState extends State<CounterPage> {
 
 ''';
 
+const themes = <String, SyntaxColorSchema>{
+  'VS Code Light': SyntaxThemes.vsCodeLight,
+  'VS Code Dark': SyntaxThemes.vsCodeDark,
+  'Dracula': SyntaxThemes.dracula,
+  'GitHub Light': SyntaxThemes.githubLight,
+  'Nord': SyntaxThemes.nord,
+  'Solarized Light': SyntaxThemes.solarizedLight,
+};
+
 class MyApp extends StatefulWidget {
   const MyApp({super.key});
 
@@ -54,106 +63,94 @@ class MyApp extends StatefulWidget {
 }
 
 class _MyAppState extends State<MyApp> {
-  bool _isDarkMode = false;
+  final _messengerKey = GlobalKey<ScaffoldMessengerState>();
+
+  String _theme = themes.keys.first;
   bool _showLineNumbers = true;
   bool _enableCodeSelection = true;
+  bool _softWrap = true;
+  bool _highlightLines = false;
   double _fontSize = 14.0;
 
-  void _toggleTheme() {
-    setState(() {
-      _isDarkMode = !_isDarkMode;
-    });
-  }
-
-  void _toggleLineNumbers() {
-    setState(() {
-      _showLineNumbers = !_showLineNumbers;
-    });
-  }
-
-  void _toggleCodeSelection() {
-    setState(() {
-      _enableCodeSelection = !_enableCodeSelection;
-    });
+  void _showCopiedMessage() {
+    _messengerKey.currentState?.showSnackBar(
+      const SnackBar(content: Text('Code copied')),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Flutter Syntax Highlighter',
-      theme: ThemeData.light(),
-      darkTheme: ThemeData.dark(),
-      themeMode: _isDarkMode ? ThemeMode.dark : ThemeMode.light,
+      scaffoldMessengerKey: _messengerKey,
       debugShowCheckedModeBanner: false,
       home: Scaffold(
-        appBar: AppBar(
-          title: const Text('Flutter Syntax Highlighter'),
-          actions: <Widget>[
-            IconButton(
-              icon: Icon(_isDarkMode ? Icons.light_mode : Icons.dark_mode),
-              onPressed: _toggleTheme,
-              tooltip: 'Toggle Theme',
-            ),
-          ],
-        ),
+        appBar: AppBar(title: const Text('Flutter Syntax Highlighter')),
         body: SafeArea(
-          child: Column(
+          child: ListView(
+            padding: const EdgeInsets.all(16.0),
             children: <Widget>[
-              SwitchListTile(
-                title: const Text('Show Line Numbers'),
-                value: _showLineNumbers,
-                onChanged: (value) => _toggleLineNumbers(),
-              ),
-              SwitchListTile(
-                title: const Text('Enable Code Selection'),
-                value: _enableCodeSelection,
-                onChanged: (value) => _toggleCodeSelection(),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: <Widget>[
-                    Text('Font Size:', style: TextStyle(fontSize: 16.0)),
-                    Row(
-                      children: <Widget>[
-                        IconButton(
-                          onPressed: _fontSize > 14.0
-                              ? () {
-                                  setState(() {
-                                    _fontSize--;
-                                  });
-                                }
-                              : null,
-                          icon: Icon(Icons.remove),
-                        ),
-                        IconButton(
-                          onPressed: _fontSize < 20.0
-                              ? () {
-                                  setState(() {
-                                    _fontSize++;
-                                  });
-                                }
-                              : null,
-                          icon: Icon(Icons.add),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              SizedBox(height: 12.0),
-              Expanded(
-                child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(8.0),
-                  child: SyntaxHighlighter(
-                    code: sampleCode,
-                    isDarkMode: _isDarkMode,
-                    showLineNumbers: _showLineNumbers,
-                    enableCodeSelection: _enableCodeSelection,
-                    fontSize: _fontSize,
+              Wrap(
+                spacing: 8.0,
+                runSpacing: 8.0,
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: <Widget>[
+                  DropdownButton<String>(
+                    value: _theme,
+                    items: [
+                      for (final name in themes.keys)
+                        DropdownMenuItem(value: name, child: Text(name)),
+                    ],
+                    onChanged: (value) => setState(() => _theme = value!),
                   ),
-                ),
+                  FilterChip(
+                    label: const Text('Line numbers'),
+                    selected: _showLineNumbers,
+                    onSelected: (value) =>
+                        setState(() => _showLineNumbers = value),
+                  ),
+                  FilterChip(
+                    label: const Text('Selection'),
+                    selected: _enableCodeSelection,
+                    onSelected: (value) =>
+                        setState(() => _enableCodeSelection = value),
+                  ),
+                  FilterChip(
+                    label: const Text('Wrap lines'),
+                    selected: _softWrap,
+                    onSelected: (value) => setState(() => _softWrap = value),
+                  ),
+                  FilterChip(
+                    label: const Text('Highlight lines'),
+                    selected: _highlightLines,
+                    onSelected: (value) =>
+                        setState(() => _highlightLines = value),
+                  ),
+                ],
+              ),
+              Slider(
+                label: 'Font size',
+                value: _fontSize,
+                min: 10.0,
+                max: 24.0,
+                divisions: 14,
+                onChanged: (value) => setState(() => _fontSize = value),
+              ),
+              SyntaxHighlighter(
+                code: sampleCode,
+                lightColorSchema: themes[_theme],
+                fontSize: _fontSize,
+                showLineNumbers: _showLineNumbers,
+                enableCodeSelection: _enableCodeSelection,
+                softWrap: _softWrap,
+                highlightedLines: _highlightLines
+                    ? const {14, 15, 16, 17, 18}
+                    : const {},
+                showBackground: true,
+                padding: const EdgeInsets.all(16.0),
+                borderRadius: BorderRadius.circular(12.0),
+                showCopyButton: true,
+                onCopied: _showCopiedMessage,
               ),
             ],
           ),
