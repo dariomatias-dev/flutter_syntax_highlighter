@@ -1,17 +1,18 @@
 import 'package:flutter_syntax_highlighter/src/token_type.dart';
 
-/// Represents a token with its type, textual value, and optional nesting level.
-///
-/// Used during syntax highlighting to classify parts of source code.
+/// A slice of source code with its syntactic category.
 class SyntaxToken {
-  SyntaxToken(this.type, this.value, {this.level = 0});
+  const SyntaxToken(this.type, this.value, {this.level = 0});
 
-  /// The type of this token.
+  /// The category of this token.
   final TokenType type;
 
-  /// The level of nesting or scope of the token.
+  /// The exact source text of this token.
   final String value;
 
-  /// The level of nesting or scope of the token.
+  /// The nesting depth, used only by [TokenType.bracket].
   final int level;
+
+  @override
+  String toString() => '${type.name}($value)';
 }
