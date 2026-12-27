@@ -26,6 +26,7 @@ class SyntaxHighlighter extends StatefulWidget {
     this.lineNumberOffset = 1,
     this.fontFamily = 'monospace',
     this.softWrap = true,
+    this.highlightedLines = const {},
   });
 
   /// The Dart/Flutter source code to be highlighted.
@@ -67,6 +68,9 @@ class SyntaxHighlighter extends StatefulWidget {
 
   /// Whether long lines wrap. When false, the code scrolls horizontally.
   final bool softWrap;
+
+  /// Lines to emphasize, identified by their displayed line number.
+  final Set<int> highlightedLines;
 
   @override
   State<SyntaxHighlighter> createState() => _SyntaxHighlighterState();
@@ -176,6 +180,10 @@ class _SyntaxHighlighterState extends State<SyntaxHighlighter> {
       numberColor: schema.lineNumberColor,
       numberWidth: widget.showLineNumbers ? _measureNumberWidth(metrics) : null,
       numberGap: _lineNumberGap,
+      highlightedLines: widget.highlightedLines,
+      highlightColor:
+          schema.highlightedLineColor ??
+          schema.baseColor.withValues(alpha: 0.12),
     );
 
     Widget content = Directionality(

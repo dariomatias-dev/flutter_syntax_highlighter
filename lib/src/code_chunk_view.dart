@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
@@ -46,7 +47,7 @@ class CodeTextMetrics {
   int get hashCode => Object.hash(style, strutStyle, textScaler);
 }
 
-/// How line numbers are painted.
+/// How line numbers and highlighted lines are painted.
 @immutable
 class CodeLineDecoration {
   const CodeLineDecoration({
@@ -55,6 +56,8 @@ class CodeLineDecoration {
     required this.numberColor,
     required this.numberWidth,
     required this.numberGap,
+    required this.highlightedLines,
+    required this.highlightColor,
   });
 
   final CodeTextMetrics metrics;
@@ -70,6 +73,11 @@ class CodeLineDecoration {
   /// The space between the numbers and the code.
   final double numberGap;
 
+  /// The displayed numbers of the lines to highlight.
+  final Set<int> highlightedLines;
+
+  final Color highlightColor;
+
   /// The total width of the line number column.
   double get gutterWidth => numberWidth == null ? 0 : numberWidth! + numberGap;
 
@@ -80,14 +88,23 @@ class CodeLineDecoration {
       other.numberOffset == numberOffset &&
       other.numberColor == numberColor &&
       other.numberWidth == numberWidth &&
-      other.numberGap == numberGap;
+      other.numberGap == numberGap &&
+      setEquals(other.highlightedLines, highlightedLines) &&
+      other.highlightColor == highlightColor;
 
   @override
-  int get hashCode =>
-      Object.hash(metrics, numberOffset, numberColor, numberWidth, numberGap);
+  int get hashCode => Object.hash(
+    metrics,
+    numberOffset,
+    numberColor,
+    numberWidth,
+    numberGap,
+    Object.hashAllUnordered(highlightedLines),
+    highlightColor,
+  );
 }
 
-/// Paints the line numbers of a [CodeChunk] beside its text.
+/// Paints the line numbers and highlights of a [CodeChunk] around its text.
 ///
 /// Reads the position of each line from the paragraph, so numbers stay aligned
 /// when long lines wrap. The [child] must be a [RichText] showing the chunk, or
@@ -249,6 +266,24 @@ class RenderCodeChunk extends RenderShiftedBox {
 
   @override
   void paint(PaintingContext context, Offset offset) {
+    final highlighted = _decoration.highlightedLines;
+    if (highlighted.isNotEmpty) {
+      final paint = Paint()..color = _decoration.highlightColor;
+      final first = _decoration.numberOffset + _chunk.firstLine;
+      for (var i = 0; i < _chunk.lineCount; i++) {
+        if (!highlighted.contains(first + i)) continue;
+        context.canvas.drawRect(
+          Rect.fromLTRB(
+            offset.dx,
+            offset.dy + _rows[i] * _rowHeight,
+            offset.dx + size.width,
+            offset.dy + _rows[i + 1] * _rowHeight,
+          ),
+          paint,
+        );
+      }
+    }
+
     final numbers = _numbers;
     if (numbers != null) {
       final right = _decoration.numberWidth!;

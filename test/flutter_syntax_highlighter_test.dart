@@ -323,6 +323,33 @@ void main() {
     expect(tester.getTopLeft(find.byType(CodeChunkView)), gutter);
   });
 
+  testWidgets('highlighted lines span wrapped rows', (tester) async {
+    final color = SyntaxThemes.vsCodeLight.copyWith(
+      highlightedLineColor: const Color(0xFF00FF00),
+    );
+    await tester.pumpWidget(
+      _app(
+        SizedBox(
+          width: 200,
+          child: SyntaxHighlighter(
+            code: 'a\n${'word ' * 6}\nb',
+            lineNumberOffset: 10,
+            highlightedLines: const {11},
+            lightColorSchema: color,
+          ),
+        ),
+      ),
+    );
+    final chunk = _chunks(tester).single;
+    expect(
+      chunk,
+      paints..rect(
+        rect: Rect.fromLTRB(0, chunk.lineTops[1], 200, chunk.lineTops[2]),
+        color: const Color(0xFF00FF00),
+      ),
+    );
+  });
+
   testWidgets('updates colors when the theme changes', (tester) async {
     await tester.pumpWidget(
       _app(const SyntaxHighlighter(code: 'final x = 1;')),
