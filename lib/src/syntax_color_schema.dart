@@ -1,13 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/painting.dart';
 
-/// Defines the contract for all syntax highlighting color schemes.
+/// The colors used to highlight each kind of token.
 ///
-/// This abstract class provides a structured way to create complete
-/// code highlighting themes, allowing the definition of a specific [Color]
-/// for each token type.
-///
-/// To create a custom theme, extend this class and implement all
-/// the required properties.
+/// To create a custom theme, instantiate this class, extend it, or adapt an
+/// existing theme with [copyWith].
 ///
 /// ### Example
 /// ```dart
@@ -21,7 +18,9 @@ import 'package:flutter/material.dart';
 ///         );
 /// }
 /// ```
-abstract class SyntaxColorSchema {
+@immutable
+class SyntaxColorSchema {
+  /// Creates a color scheme.
   const SyntaxColorSchema({
     required this.baseColor,
     required this.lineNumberColor,
@@ -39,6 +38,9 @@ abstract class SyntaxColorSchema {
     required this.bracket2Color,
     required this.bracket3Color,
     required this.variableColor,
+    this.backgroundColor,
+    this.annotationColor,
+    this.highlightedLineColor,
   });
 
   /// Base color applied to code fragments that do not have a specific color.
@@ -93,4 +95,92 @@ abstract class SyntaxColorSchema {
   /// Color applied to variables, including local variables, parameters,
   /// and class attributes.
   final Color variableColor;
+
+  /// Color painted behind the code when the widget shows its background.
+  final Color? backgroundColor;
+
+  /// Color for annotations (e.g., `@override`).
+  ///
+  /// Defaults to [storageModifierColor].
+  final Color? annotationColor;
+
+  /// Color painted behind highlighted lines.
+  ///
+  /// Defaults to a translucent [baseColor].
+  final Color? highlightedLineColor;
+
+  /// Creates a copy of this scheme with the given colors replaced.
+  SyntaxColorSchema copyWith({
+    Color? baseColor,
+    Color? lineNumberColor,
+    Color? keywordColor,
+    Color? specialKeywordColor,
+    Color? storageModifierColor,
+    Color? typeColor,
+    Color? functionColor,
+    Color? literalColor,
+    Color? commentColor,
+    Color? punctuationColor,
+    Color? stringColor,
+    Color? numberColor,
+    Color? bracket1Color,
+    Color? bracket2Color,
+    Color? bracket3Color,
+    Color? variableColor,
+    Color? backgroundColor,
+    Color? annotationColor,
+    Color? highlightedLineColor,
+  }) {
+    return SyntaxColorSchema(
+      baseColor: baseColor ?? this.baseColor,
+      lineNumberColor: lineNumberColor ?? this.lineNumberColor,
+      keywordColor: keywordColor ?? this.keywordColor,
+      specialKeywordColor: specialKeywordColor ?? this.specialKeywordColor,
+      storageModifierColor: storageModifierColor ?? this.storageModifierColor,
+      typeColor: typeColor ?? this.typeColor,
+      functionColor: functionColor ?? this.functionColor,
+      literalColor: literalColor ?? this.literalColor,
+      commentColor: commentColor ?? this.commentColor,
+      punctuationColor: punctuationColor ?? this.punctuationColor,
+      stringColor: stringColor ?? this.stringColor,
+      numberColor: numberColor ?? this.numberColor,
+      bracket1Color: bracket1Color ?? this.bracket1Color,
+      bracket2Color: bracket2Color ?? this.bracket2Color,
+      bracket3Color: bracket3Color ?? this.bracket3Color,
+      variableColor: variableColor ?? this.variableColor,
+      backgroundColor: backgroundColor ?? this.backgroundColor,
+      annotationColor: annotationColor ?? this.annotationColor,
+      highlightedLineColor: highlightedLineColor ?? this.highlightedLineColor,
+    );
+  }
+
+  List<Color?> get _colors => [
+    baseColor,
+    lineNumberColor,
+    keywordColor,
+    specialKeywordColor,
+    storageModifierColor,
+    typeColor,
+    functionColor,
+    literalColor,
+    commentColor,
+    punctuationColor,
+    stringColor,
+    numberColor,
+    bracket1Color,
+    bracket2Color,
+    bracket3Color,
+    variableColor,
+    backgroundColor,
+    annotationColor,
+    highlightedLineColor,
+  ];
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SyntaxColorSchema && listEquals(other._colors, _colors);
+
+  @override
+  int get hashCode => Object.hashAll(_colors);
 }
