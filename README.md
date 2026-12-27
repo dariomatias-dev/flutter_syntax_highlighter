@@ -35,7 +35,9 @@ A widget for syntax highlighting of Dart and Flutter code, with support for ligh
 - [Getting Started](#getting-started)
 - [Usage](#usage)
   - [Basic Usage](#basic-usage)
+  - [Code Block Appearance](#code-block-appearance)
   - [Using Custom Themes](#using-custom-themes)
+  - [Fonts](#fonts)
 - [Properties](#properties)
 - [Contributing](#contributing)
 - [License](#license)
@@ -51,10 +53,13 @@ The package supports multiple themes, both light and dark, and allows for custom
 
 - **Syntax Highlighting:** Automatically formats Dart and Flutter code.
 - **Multiple Themes:** Includes a vast collection of popular themes like Dracula, Nord, Atom One, GitHub, and VSCode.
-- **Customizable Themes:** Define your own color schemes by extending the `SyntaxColorSchema` class.
-- **Light and Dark Mode:** Adapts syntax highlighting based on the application's theme.
+- **Customizable Themes:** Define your own color schemes or adapt the existing ones.
+- **Light and Dark Mode:** Separate color schemes selected with `isDarkMode`.
 - **Line Numbers:** Option to show or hide line numbers next to the code.
-- **Code Selection:** Allows users to select and copy text from the code block.
+- **Code Selection:** Select and copy across multiple lines, preserving line breaks.
+- **Copy Button:** Optional button that copies the whole code.
+- **Highlighted Lines:** Draw attention to specific lines.
+- **Line Wrapping:** Wrap long lines or scroll them horizontally.
 - **Easy to Use:** Simple integration with a single widget.
 
 ## Built With
@@ -131,328 +136,123 @@ void main() {
   runApp(const MyApp());
 }
 
-const String sampleCode = '''
-import 'package:flutter/material.dart';
+const String sampleCode = r'''
+class Greeter {
+  const Greeter(this.name);
 
-class CounterPage extends StatefulWidget {
-  const CounterPage({super.key});
+  final String name;
 
-  @override
-  State<CounterPage> createState() => _CounterPageState();
-}
-
-class _CounterPageState extends State<CounterPage> {
-  int _count = 0;
-
-  void _increment() {
-    setState(() {
-      _count++;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Counter'),
-      ),
-      body: Center(
-        child: Text(
-          'Count: $_count',
-          style: Theme.of(context).textTheme.headlineMedium,
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _increment,
-        child: const Icon(Icons.add),
-      ),
-    );
+  void greet() {
+    print('Hello, $name!');
   }
 }
-
 ''';
 
-class MyApp extends StatefulWidget {
+class MyApp extends StatelessWidget {
   const MyApp({super.key});
 
   @override
-  State<MyApp> createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> {
-  bool _isDarkMode = false;
-  bool _showLineNumbers = true;
-  bool _enableCodeSelection = true;
-
-  void _toggleTheme() {
-    setState(() {
-      _isDarkMode = !_isDarkMode;
-    });
-  }
-
-  void _toggleLineNumbers() {
-    setState(() {
-      _showLineNumbers = !_showLineNumbers;
-    });
-  }
-
-  void _toggleCodeSelection() {
-    setState(() {
-      _enableCodeSelection = !_enableCodeSelection;
-    });
-  }
-
-  @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Syntax Highlighter',
-      theme: ThemeData.light(),
-      darkTheme: ThemeData.dark(),
-      themeMode: _isDarkMode ? ThemeMode.dark : ThemeMode.light,
-      debugShowCheckedModeBanner: false,
+    return const MaterialApp(
       home: Scaffold(
-        appBar: AppBar(
-          title: const Text('Flutter Syntax Highlighter'),
-          actions: <Widget>[
-            IconButton(
-              icon: Icon(_isDarkMode ? Icons.light_mode : Icons.dark_mode),
-              onPressed: _toggleTheme,
-              tooltip: 'Toggle Theme',
-            ),
-          ],
-        ),
         body: SafeArea(
-          child: Column(
-            children: <Widget>[
-              SwitchListTile(
-                title: const Text('Show Line Numbers'),
-                value: _showLineNumbers,
-                onChanged: (value) => _toggleLineNumbers(),
-              ),
-              SwitchListTile(
-                title: const Text('Enable Code Selection'),
-                value: _enableCodeSelection,
-                onChanged: (value) => _toggleCodeSelection(),
-              ),
-              SizedBox(height: 12.0),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: SingleChildScrollView(
-                    child: SyntaxHighlighter(
-                      code: sampleCode,
-                      isDarkMode: _isDarkMode,
-                      showLineNumbers: _showLineNumbers,
-                      enableCodeSelection: _enableCodeSelection,
-                    ),
-                  ),
-                ),
-              ),
-            ],
+          child: SingleChildScrollView(
+            child: SyntaxHighlighter(code: sampleCode),
           ),
         ),
       ),
     );
   }
 }
+```
+
+Use a raw string (`r'''...'''`) for code that contains `$` or `\`.
+
+See the [example app](example/lib/main.dart) for the available options.
+
+### Code Block Appearance
+
+```dart
+SyntaxHighlighter(
+  code: sampleCode,
+  isDarkMode: true,
+  darkColorSchema: SyntaxThemes.dracula,
+  showBackground: true,
+  padding: const EdgeInsets.all(16.0),
+  borderRadius: BorderRadius.circular(12.0),
+  highlightedLines: const {2, 3},
+  softWrap: false,
+  showCopyButton: true,
+  onCopied: () => debugPrint('Copied'),
+)
 ```
 
 ### Using Custom Themes
 
+Adapt an existing theme with `copyWith`:
+
 ```dart
-import 'package:flutter/material.dart';
-import 'package:flutter_syntax_highlighter/flutter_syntax_highlighter.dart';
+final SyntaxColorSchema myTheme = SyntaxThemes.dracula.copyWith(
+  commentColor: const Color(0xFF8BE9FD),
+  annotationColor: const Color(0xFFFFB86C),
+);
+```
 
-void main() {
-  runApp(const MyApp());
-}
+Or define every color by extending `SyntaxColorSchema`:
 
+```dart
 class MyLightSyntaxTheme extends SyntaxColorSchema {
   const MyLightSyntaxTheme()
     : super(
-        baseStyle: const Color(0xFF2B2B2B),
-        lineNumberStyle: const Color(0xFFAAAAAA),
-        keywordStyle: const Color(0xFF8959A8),
-        specialKeywordStyle: const Color(0xFFAA5DCD),
-        storageModifierStyle: const Color(0xFFAA5DCD),
-        typeStyle: const Color(0xFF3E999F),
-        functionStyle: const Color(0xFF4271AE),
-        literalStyle: const Color(0xFF795E26),
-        commentStyle: const Color(0xFF8E908C),
-        punctuationStyle: const Color(0xFF2B2B2B),
-        stringStyle: const Color(0xFF718C00),
-        numberStyle: const Color(0xFF0992D6),
-        bracket1Style: const Color(0xFF3E9F5E),
-        bracket2Style: const Color(0xFFD67F00),
-        bracket3Style: const Color(0xFFD64F4F),
-        variableStyle: const Color(0xFF4271AE),
+        backgroundColor: const Color(0xFFFFFFFF),
+        baseColor: const Color(0xFF2B2B2B),
+        lineNumberColor: const Color(0xFFAAAAAA),
+        keywordColor: const Color(0xFF8959A8),
+        specialKeywordColor: const Color(0xFFAA5DCD),
+        storageModifierColor: const Color(0xFFAA5DCD),
+        typeColor: const Color(0xFF3E999F),
+        functionColor: const Color(0xFF4271AE),
+        literalColor: const Color(0xFF795E26),
+        commentColor: const Color(0xFF8E908C),
+        punctuationColor: const Color(0xFF2B2B2B),
+        stringColor: const Color(0xFF718C00),
+        numberColor: const Color(0xFF0992D6),
+        bracket1Color: const Color(0xFF3E9F5E),
+        bracket2Color: const Color(0xFFD67F00),
+        bracket3Color: const Color(0xFFD64F4F),
+        variableColor: const Color(0xFF4271AE),
       );
-}
-
-class MyDarkSyntaxTheme extends SyntaxColorSchema {
-  const MyDarkSyntaxTheme()
-      : super(
-          baseStyle: const Color(0xFFE0E0E0),
-          lineNumberStyle: const Color(0xFF7F8C8D),
-          keywordStyle: const Color(0xFF81A2BE),
-          specialKeywordStyle: const Color(0xFFB294BB),
-          storageModifierStyle: const Color(0xFFB294BB),
-          typeStyle: const Color(0xFFF0C674),
-          functionStyle: const Color(0xFF8ABEB7),
-          literalStyle: const Color(0xFFDE935F),
-          commentStyle: const Color(0xFF969896),
-          punctuationStyle: const Color(0xFFE0E0E0),
-          stringStyle: const Color(0xFFB5BD68),
-          numberStyle: const Color(0xFFDE935F),
-          bracket1Style: const Color(0xFFA0E8A5),
-          bracket2Style: const Color(0xFFD5A0E8),
-          bracket3Style: const Color(0xFFE8A0A0),
-          variableStyle: const Color(0xFF8ABEB7),
-        );
-}
-
-const String sampleCode = '''
-import 'package:flutter/material.dart';
-
-class CounterPage extends StatefulWidget {
-  const CounterPage({super.key});
-
-  @override
-  State<CounterPage> createState() => _CounterPageState();
-}
-
-class _CounterPageState extends State<CounterPage> {
-  int _count = 0;
-
-  void _increment() {
-    setState(() {
-      _count++;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('Counter'),
-      ),
-      body: Center(
-        child: Text(
-          'Count: \$_count',
-          style: Theme.of(context).textTheme.headlineMedium,
-        ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        onPressed: _increment,
-        child: const Icon(Icons.add),
-      ),
-    );
-  }
-}
-
-''';
-
-class MyApp extends StatefulWidget {
-  const MyApp({super.key});
-
-  @override
-  State<MyApp> createState() => _MyAppState();
-}
-
-class _MyAppState extends State<MyApp> {
-  bool _isDarkMode = false;
-  bool _showLineNumbers = true;
-  bool _enableCodeSelection = true;
-
-  void _toggleTheme() {
-    setState(() {
-      _isDarkMode = !_isDarkMode;
-    });
-  }
-
-  void _toggleLineNumbers() {
-    setState(() {
-      _showLineNumbers = !_showLineNumbers;
-    });
-  }
-
-  void _toggleCodeSelection() {
-    setState(() {
-      _enableCodeSelection = !_enableCodeSelection;
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      title: 'Flutter Syntax Highlighter',
-      theme: ThemeData.light(),
-      darkTheme: ThemeData.dark(),
-      themeMode: _isDarkMode ? ThemeMode.dark : ThemeMode.light,
-      debugShowCheckedModeBanner: false,
-      home: Scaffold(
-        appBar: AppBar(
-          title: const Text('Flutter Syntax Highlighter'),
-          actions: <Widget>[
-            IconButton(
-              icon: Icon(_isDarkMode ? Icons.light_mode : Icons.dark_mode),
-              onPressed: _toggleTheme,
-              tooltip: 'Toggle Theme',
-            ),
-          ],
-        ),
-        body: SafeArea(
-          child: Column(
-            children: <Widget>[
-              SwitchListTile(
-                title: const Text('Show Line Numbers'),
-                value: _showLineNumbers,
-                onChanged: (value) => _toggleLineNumbers(),
-              ),
-              SwitchListTile(
-                title: const Text('Enable Code Selection'),
-                value: _enableCodeSelection,
-                onChanged: (value) => _toggleCodeSelection(),
-              ),
-              SizedBox(height: 12.0),
-              Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: SingleChildScrollView(
-                    child: SyntaxHighlighter(
-                      code: sampleCode,
-                      isDarkMode: _isDarkMode,
-                      darkColorSchema: MyDarkSyntaxTheme(),
-                      lightColorSchema: MyLightSyntaxTheme(),
-                      showLineNumbers: _showLineNumbers,
-                      enableCodeSelection: _enableCodeSelection,
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
 }
 ```
 
+Pass the theme as `lightColorSchema` or `darkColorSchema`.
+
+### Fonts
+
+The code uses the platform's monospaced font. Flutter web cannot access system fonts, so bundle a monospaced font in your app and pass its name as `fontFamily`.
+
 ## Properties
 
-| Property            | Type               | Default                  | Description                                          |
-| ------------------- | ------------------ | ------------------------ | ---------------------------------------------------- |
-| code                | String             | –                        | The source code to be displayed.                     |
-| isDarkMode          | bool               | false                    | Toggles between light and dark mode.                 |
-| darkColorSchema     | SyntaxColorSchema? | SyntaxThemes.vsCodeDark  | Custom color scheme for dark mode.                   |
-| lightColorSchema    | SyntaxColorSchema? | SyntaxThemes.vsCodeLight | Custom color scheme for light mode.                  |
-| fontSize            | double             | 14.0                     | Font size for the code text.                         |
-| lineHeight          | double             | 1.35                     | Height of each line of code.                         |
-| showLineNumbers     | bool               | true                     | Displays line numbers next to the code.              |
-| enableCodeSelection | bool               | true                     | Allows selection of the displayed text.              |
-| maxCharCount        | int?               | null                     | Maximum number of characters for the line numbering. |
-| lineNumberOffset    | int                | 1                        | The starting number for line count.                  |
+| Property            | Type                 | Default                  | Description                                                  |
+| ------------------- | -------------------- | ------------------------ | ------------------------------------------------------------ |
+| code                | String               | –                        | The source code to be displayed.                             |
+| isDarkMode          | bool                 | false                    | Toggles between light and dark mode.                         |
+| darkColorSchema     | SyntaxColorSchema?   | SyntaxThemes.vsCodeDark  | Color scheme for dark mode.                                  |
+| lightColorSchema    | SyntaxColorSchema?   | SyntaxThemes.vsCodeLight | Color scheme for light mode.                                 |
+| fontFamily          | String               | 'monospace'              | Font family for the code and line numbers.                   |
+| fontSize            | double               | 14.0                     | Font size for the code text.                                 |
+| lineHeight          | double               | 1.35                     | Height of each line of code.                                 |
+| softWrap            | bool                 | true                     | Wraps long lines. When false, the code scrolls horizontally. |
+| showLineNumbers     | bool                 | true                     | Displays line numbers next to the code.                      |
+| lineNumberOffset    | int                  | 1                        | The starting number for line count.                          |
+| maxCharCount        | int?                 | null                     | Number of digits to reserve for line numbers.                |
+| highlightedLines    | Set\<int\>           | {}                       | Displayed numbers of the lines to emphasize.                 |
+| enableCodeSelection | bool                 | true                     | Allows selection of the displayed text.                      |
+| showCopyButton      | bool                 | false                    | Shows a button that copies the whole code.                   |
+| onCopied            | VoidCallback?        | null                     | Called after the copy button is used.                        |
+| showBackground      | bool                 | false                    | Paints the theme's background color.                         |
+| padding             | EdgeInsetsGeometry   | EdgeInsets.zero          | Space around the code.                                       |
+| borderRadius        | BorderRadiusGeometry | BorderRadius.zero        | Corner radius of the background.                             |
 
 ## Contributing
 
