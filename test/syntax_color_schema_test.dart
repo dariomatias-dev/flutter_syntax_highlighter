@@ -1,5 +1,8 @@
 import 'package:flutter/painting.dart';
 import 'package:flutter_syntax_highlighter/flutter_syntax_highlighter.dart';
+import 'package:flutter_syntax_highlighter/src/highlighted_code.dart';
+import 'package:flutter_syntax_highlighter/src/syntax_token.dart';
+import 'package:flutter_syntax_highlighter/src/token_type.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -16,5 +19,13 @@ void main() {
     expect(theme.annotationColor, red);
     expect(theme.baseColor, SyntaxThemes.dracula.baseColor);
     expect(theme.backgroundColor, SyntaxThemes.dracula.backgroundColor);
+  });
+
+  test('annotations fall back to the storage modifier color', () {
+    const token = SyntaxToken(TokenType.annotation, '@override');
+    expect(
+      colorForToken(token, SyntaxThemes.dracula),
+      SyntaxThemes.dracula.storageModifierColor,
+    );
   });
 }

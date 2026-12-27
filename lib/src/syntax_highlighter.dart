@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
-import 'package:flutter_syntax_highlighter/src/highlighter.dart';
+import 'package:flutter_syntax_highlighter/src/code_chunk_view.dart';
+import 'package:flutter_syntax_highlighter/src/code_selection_delegate.dart';
+import 'package:flutter_syntax_highlighter/src/dart_tokenizer.dart';
+import 'package:flutter_syntax_highlighter/src/highlighted_code.dart';
 import 'package:flutter_syntax_highlighter/src/syntax_color_schema.dart';
 import 'package:flutter_syntax_highlighter/src/syntax_themes.dart';
-import 'package:flutter_syntax_highlighter/src/token_type.dart';
+import 'package:flutter_syntax_highlighter/src/syntax_token.dart';
 
-/// Displays Dart/Flutter source code with syntax highlighting and optional line numbers and selection.
+/// Displays Dart/Flutter source code with syntax highlighting.
 class SyntaxHighlighter extends StatefulWidget {
+  /// Creates a widget that highlights [code].
   const SyntaxHighlighter({
     super.key,
     required this.code,
@@ -19,6 +24,7 @@ class SyntaxHighlighter extends StatefulWidget {
     this.enableCodeSelection = true,
     this.maxCharCount,
     this.lineNumberOffset = 1,
+    this.fontFamily = 'monospace',
   });
 
   /// The Dart/Flutter source code to be highlighted.
@@ -45,175 +51,191 @@ class SyntaxHighlighter extends StatefulWidget {
   /// Whether to enable code selection.
   final bool enableCodeSelection;
 
-  /// Maximum number of characters for line numbering.
+  /// Number of digits to reserve for line numbers.
+  ///
+  /// Defaults to the digits of the last line number.
   final int? maxCharCount;
 
   /// Initial value for line numbering.
   final int lineNumberOffset;
+
+  /// Font family for the code and line numbers.
+  ///
+  /// Common monospaced fonts are used when it is not available.
+  final String fontFamily;
 
   @override
   State<SyntaxHighlighter> createState() => _SyntaxHighlighterState();
 }
 
 class _SyntaxHighlighterState extends State<SyntaxHighlighter> {
-  late List<TextSpan> _lines;
-  late Highlighter _highlighter;
-  late SyntaxColorSchema _syntaxColorSchema;
-  late int _maxDigits;
-  late double _lineNumberWidth;
+  static const _lineNumberGap = 8.0;
+  static const _fontFamilyFallback = [
+    'Menlo',
+    'Consolas',
+    'Roboto Mono',
+    'Courier New',
+    'Courier',
+    'monospace',
+  ];
 
-  void _setupAndProcess() {
-    _syntaxColorSchema = widget.isDarkMode
-        ? (widget.darkColorSchema ?? SyntaxThemes.vsCodeDark)
-        : (widget.lightColorSchema ?? SyntaxThemes.vsCodeLight);
-    _highlighter = Highlighter(_syntaxColorSchema);
+  final _selectionDelegate = CodeSelectionDelegate();
 
-    _maxDigits =
-        widget.maxCharCount ??
-        (('\n'.allMatches(widget.code).length + widget.lineNumberOffset)
-            .toString()
-            .length);
-
-    _lineNumberWidth = _calculateLineNumberWidth(
-      fontSize: widget.fontSize,
-      maxLineNumberDigits: _maxDigits,
-    );
-
-    _lines = _processCode();
-  }
-
-  List<TextSpan> _processCode() {
-    final tokens = _highlighter.tokenize(widget.code);
-    final processedLines = <TextSpan>[];
-    var currentLineSpans = <TextSpan>[];
-
-    for (final token in tokens) {
-      if (token.type == TokenType.newline) {
-        processedLines.add(TextSpan(children: List.of(currentLineSpans)));
-        currentLineSpans.clear();
-      } else if (token.value.contains('\n')) {
-        final linesInToken = token.value.split('\n');
-        for (var i = 0; i < linesInToken.length; i++) {
-          final line = linesInToken[i];
-          if (line.isNotEmpty) {
-            currentLineSpans.add(
-              TextSpan(
-                text: line,
-                style: TextStyle(
-                  color: _highlighter.getColorForToken(token),
-                  fontSize: widget.fontSize,
-                ),
-              ),
-            );
-          }
-          if (i < linesInToken.length - 1) {
-            processedLines.add(TextSpan(children: List.of(currentLineSpans)));
-            currentLineSpans.clear();
-          }
-        }
-      } else {
-        currentLineSpans.add(
-          TextSpan(
-            text: token.value,
-            style: TextStyle(
-              color: _highlighter.getColorForToken(token),
-              fontSize: widget.fontSize,
-            ),
-          ),
-        );
-      }
-    }
-
-    if (currentLineSpans.isNotEmpty) {
-      processedLines.add(TextSpan(children: List.of(currentLineSpans)));
-    }
-
-    return processedLines;
-  }
-
-  double _calculateLineNumberWidth({
-    required double fontSize,
-    required int maxLineNumberDigits,
-  }) {
-    const characterWidthFactor = 0.6;
-    const extraSpacing = 8.0;
-
-    final characterWidth = fontSize * characterWidthFactor;
-    final numberWidth = characterWidth * maxLineNumberDigits;
-
-    return numberWidth + extraSpacing;
-  }
+  late String _displayedCode;
+  late List<SyntaxToken> _tokens;
+  late List<CodeChunk> _chunks;
 
   @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-
-    _setupAndProcess();
+  void initState() {
+    super.initState();
+    _tokenize();
   }
 
   @override
   void didUpdateWidget(SyntaxHighlighter oldWidget) {
     super.didUpdateWidget(oldWidget);
 
-    if (oldWidget.code != widget.code ||
-        oldWidget.isDarkMode != widget.isDarkMode ||
-        oldWidget.darkColorSchema != widget.darkColorSchema ||
-        oldWidget.lightColorSchema != widget.lightColorSchema ||
-        oldWidget.fontSize != widget.fontSize ||
-        oldWidget.lineNumberOffset != widget.lineNumberOffset) {
-      _setupAndProcess();
+    if (oldWidget.code != widget.code) {
+      _tokenize();
+    } else if (_schemaOf(oldWidget) != _schemaOf(widget)) {
+      _colorize();
     }
   }
 
   @override
+  void dispose() {
+    _selectionDelegate.dispose();
+    super.dispose();
+  }
+
+  SyntaxColorSchema _schemaOf(SyntaxHighlighter widget) => widget.isDarkMode
+      ? widget.darkColorSchema ?? SyntaxThemes.vsCodeDark
+      : widget.lightColorSchema ?? SyntaxThemes.vsCodeLight;
+
+  void _tokenize() {
+    final code = widget.code.replaceAll('\r\n', '\n');
+    // A final line break ends the last line instead of starting another.
+    _displayedCode = code.endsWith('\n')
+        ? code.substring(0, code.length - 1)
+        : code;
+    _tokens = tokenizeDart(_displayedCode);
+    _colorize();
+  }
+
+  void _colorize() {
+    _chunks = buildCodeChunks(_tokens, _schemaOf(widget));
+    _selectionDelegate.update(_displayedCode, _chunks);
+  }
+
+  CodeTextMetrics _createMetrics(BuildContext context) {
+    return CodeTextMetrics(
+      style: TextStyle(
+        fontFamily: widget.fontFamily,
+        fontFamilyFallback: _fontFamilyFallback,
+        fontSize: widget.fontSize,
+        height: widget.lineHeight,
+        fontWeight: MediaQuery.boldTextOf(context) ? FontWeight.bold : null,
+      ),
+      strutStyle: StrutStyle(
+        fontFamily: widget.fontFamily,
+        fontFamilyFallback: _fontFamilyFallback,
+        fontSize: widget.fontSize,
+        height: widget.lineHeight,
+        forceStrutHeight: true,
+      ),
+      textScaler: MediaQuery.textScalerOf(context),
+    );
+  }
+
+  double _measureNumberWidth(CodeTextMetrics metrics) {
+    final lastNumber =
+        widget.lineNumberOffset +
+        _chunks.last.firstLine +
+        _chunks.last.lineCount -
+        1;
+    final digits = widget.maxCharCount ?? '$lastNumber'.length;
+    final painter = metrics.paint('0' * digits);
+    final width = painter.width;
+    painter.dispose();
+    return width;
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final lineWidgets = <Widget>[];
-
-    for (int index = 0; index < _lines.length; index++) {
-      final line = _lines[index];
-      final lineNumber = widget.lineNumberOffset + index;
-
-      lineWidgets.add(
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            if (widget.showLineNumbers)
-              SelectionContainer.disabled(
-                child: Container(
-                  width: _lineNumberWidth,
-                  padding: const EdgeInsets.only(right: 8.0),
-                  child: Text(
-                    lineNumber.toString(),
-                    textAlign: TextAlign.right,
-                    style: TextStyle(
-                      color: _syntaxColorSchema.lineNumberColor,
-                      height: widget.lineHeight,
-                      fontSize: widget.fontSize,
-                    ),
-                  ),
-                ),
-              ),
-            Expanded(
-              child: Text.rich(
-                line,
-                style: TextStyle(
-                  color: _syntaxColorSchema.baseColor,
-                  height: widget.lineHeight,
-                ),
-              ),
-            ),
-          ],
-        ),
-      );
-    }
-
-    final codeBlock = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: lineWidgets,
+    final schema = _schemaOf(widget);
+    final metrics = _createMetrics(context);
+    final decoration = CodeLineDecoration(
+      metrics: metrics,
+      numberOffset: widget.lineNumberOffset,
+      numberColor: schema.lineNumberColor,
+      numberWidth: widget.showLineNumbers ? _measureNumberWidth(metrics) : null,
+      numberGap: _lineNumberGap,
     );
 
-    return widget.enableCodeSelection
-        ? SelectionArea(child: codeBlock)
-        : codeBlock;
+    Widget content = Directionality(
+      textDirection: TextDirection.ltr,
+      child: _buildCode(schema, metrics, decoration),
+    );
+    if (widget.enableCodeSelection) content = SelectionArea(child: content);
+
+    return content;
+  }
+
+  Widget _buildCode(
+    SyntaxColorSchema schema,
+    CodeTextMetrics metrics,
+    CodeLineDecoration decoration,
+  ) {
+    return SelectionContainer(
+      delegate: _selectionDelegate,
+      child: Builder(
+        builder: (context) {
+          final registrar = SelectionContainer.maybeOf(context);
+          final selectionColor =
+              DefaultSelectionStyle.of(context).selectionColor ??
+              DefaultSelectionStyle.defaultColor;
+
+          return Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final chunk in _chunks)
+                CodeChunkView(
+                  chunk: chunk,
+                  decoration: decoration,
+                  child: _buildText(
+                    chunk,
+                    schema,
+                    metrics,
+                    registrar,
+                    selectionColor,
+                  ),
+                ),
+            ],
+          );
+        },
+      ),
+    );
+  }
+
+  /// Uses [RichText] because the selection of a [Text] with several spans does
+  /// not reliably report the offsets needed by [CodeSelectionDelegate].
+  RichText _buildText(
+    CodeChunk chunk,
+    SyntaxColorSchema schema,
+    CodeTextMetrics metrics,
+    SelectionRegistrar? registrar,
+    Color selectionColor,
+  ) {
+    return RichText(
+      text: TextSpan(
+        style: metrics.style.copyWith(color: schema.baseColor),
+        children: [chunk.span],
+      ),
+      strutStyle: metrics.strutStyle,
+      textScaler: metrics.textScaler,
+      selectionRegistrar: registrar,
+      selectionColor: selectionColor,
+    );
   }
 }
