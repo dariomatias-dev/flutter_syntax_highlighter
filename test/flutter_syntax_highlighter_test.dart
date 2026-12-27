@@ -406,6 +406,37 @@ void main() {
     }
   });
 
+  testWidgets('copy button copies the code and confirms', (tester) async {
+    var copies = 0;
+    await tester.pumpWidget(
+      _app(
+        SyntaxHighlighter(
+          code: 'a;\n',
+          showCopyButton: true,
+          onCopied: () => copies++,
+        ),
+      ),
+    );
+    await tester.tap(find.byIcon(Icons.copy));
+    await tester.pump();
+    expect(clipboard, 'a;\n');
+    expect(copies, 1);
+    expect(find.byIcon(Icons.check), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 2));
+    expect(find.byIcon(Icons.copy), findsOneWidget);
+  });
+
+  testWidgets('disposes cleanly while confirming a copy', (tester) async {
+    await tester.pumpWidget(
+      _app(const SyntaxHighlighter(code: 'a', showCopyButton: true)),
+    );
+    await tester.tap(find.byIcon(Icons.copy));
+    await tester.pump();
+    await tester.pumpWidget(const SizedBox());
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('supports intrinsic and right-to-left layouts', (tester) async {
     for (final softWrap in [true, false]) {
       await tester.pumpWidget(
@@ -413,7 +444,11 @@ void main() {
           Directionality(
             textDirection: TextDirection.rtl,
             child: IntrinsicHeight(
-              child: SyntaxHighlighter(code: 'a\nb', softWrap: softWrap),
+              child: SyntaxHighlighter(
+                code: 'a\nb',
+                softWrap: softWrap,
+                showCopyButton: true,
+              ),
             ),
           ),
         ),

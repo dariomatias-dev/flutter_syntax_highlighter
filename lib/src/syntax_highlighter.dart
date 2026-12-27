@@ -3,6 +3,7 @@ import 'package:flutter/rendering.dart';
 
 import 'package:flutter_syntax_highlighter/src/code_chunk_view.dart';
 import 'package:flutter_syntax_highlighter/src/code_selection_delegate.dart';
+import 'package:flutter_syntax_highlighter/src/copy_button.dart';
 import 'package:flutter_syntax_highlighter/src/dart_tokenizer.dart';
 import 'package:flutter_syntax_highlighter/src/highlighted_code.dart';
 import 'package:flutter_syntax_highlighter/src/syntax_color_schema.dart';
@@ -30,6 +31,8 @@ class SyntaxHighlighter extends StatefulWidget {
     this.showBackground = false,
     this.padding = EdgeInsets.zero,
     this.borderRadius = BorderRadius.zero,
+    this.showCopyButton = false,
+    this.onCopied,
   });
 
   /// The Dart/Flutter source code to be highlighted.
@@ -83,6 +86,12 @@ class SyntaxHighlighter extends StatefulWidget {
 
   /// Corner radius of the background.
   final BorderRadiusGeometry borderRadius;
+
+  /// Whether to show a button that copies the whole code.
+  final bool showCopyButton;
+
+  /// Called after the copy button copies the code.
+  final VoidCallback? onCopied;
 
   @override
   State<SyntaxHighlighter> createState() => _SyntaxHighlighterState();
@@ -207,6 +216,29 @@ class _SyntaxHighlighterState extends State<SyntaxHighlighter> {
     if (widget.enableCodeSelection) content = SelectionArea(child: content);
 
     content = Padding(padding: widget.padding, child: content);
+
+    if (widget.showCopyButton) {
+      content = Stack(
+        children: [
+          ConstrainedBox(
+            // Keeps the whole button tappable over short code.
+            constraints: const BoxConstraints(
+              minHeight: kMinInteractiveDimension,
+            ),
+            child: content,
+          ),
+          PositionedDirectional(
+            top: 0,
+            end: 0,
+            child: CopyButton(
+              code: widget.code,
+              color: schema.baseColor,
+              onCopied: widget.onCopied,
+            ),
+          ),
+        ],
+      );
+    }
 
     final background = schema.backgroundColor;
     if (widget.showBackground && background != null) {
