@@ -5,6 +5,7 @@ import 'package:flutter_syntax_highlighter/src/syntax_color_schema.dart';
 class MonokaiTheme extends SyntaxColorSchema {
   const MonokaiTheme()
     : super(
+        backgroundColor: const Color(0xFF272822),
         baseColor: const Color(0xFFF8F8F2),
         lineNumberColor: const Color(0xFF8F908A),
         keywordColor: const Color(0xFFF92672),

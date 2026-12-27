@@ -5,6 +5,7 @@ import 'package:flutter_syntax_highlighter/src/syntax_color_schema.dart';
 class AndroidStudioDarkTheme extends SyntaxColorSchema {
   const AndroidStudioDarkTheme()
     : super(
+        backgroundColor: const Color(0xFF282B2E),
         baseColor: const Color(0xFFA9B7C6),
         lineNumberColor: const Color(0xFF606366),
         keywordColor: const Color(0xFFCC7832),

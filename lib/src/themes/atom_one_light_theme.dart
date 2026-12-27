@@ -5,6 +5,7 @@ import 'package:flutter_syntax_highlighter/src/syntax_color_schema.dart';
 class AtomOneLightTheme extends SyntaxColorSchema {
   const AtomOneLightTheme()
     : super(
+        backgroundColor: const Color(0xFFFAFAFA),
         baseColor: const Color(0xFF383a42),
         lineNumberColor: const Color(0xFFa0a1a7),
         keywordColor: const Color(0xFFa626a4),

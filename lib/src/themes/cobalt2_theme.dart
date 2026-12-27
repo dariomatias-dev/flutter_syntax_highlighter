@@ -5,6 +5,7 @@ import 'package:flutter_syntax_highlighter/src/syntax_color_schema.dart';
 class Cobalt2Theme extends SyntaxColorSchema {
   const Cobalt2Theme()
     : super(
+        backgroundColor: const Color(0xFF193549),
         baseColor: const Color(0xFFFFFFFF),
         lineNumberColor: const Color(0xFF536E7B),
         keywordColor: const Color(0xFFFF9D00),

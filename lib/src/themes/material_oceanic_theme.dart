@@ -5,6 +5,7 @@ import 'package:flutter_syntax_highlighter/src/syntax_color_schema.dart';
 class MaterialOceanicTheme extends SyntaxColorSchema {
   const MaterialOceanicTheme()
     : super(
+        backgroundColor: const Color(0xFF263238),
         baseColor: const Color(0xFFB0BEC5),
         lineNumberColor: const Color(0xFF546E7A),
         keywordColor: const Color(0xFFC792EA),

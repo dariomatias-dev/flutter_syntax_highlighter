@@ -4,6 +4,7 @@ import 'package:flutter_syntax_highlighter/src/syntax_color_schema.dart';
 class VSCodeDarkTheme extends SyntaxColorSchema {
   const VSCodeDarkTheme()
     : super(
+        backgroundColor: const Color(0xFF1E1E1E),
         baseColor: const Color(0xFFD4D4D4),
         lineNumberColor: const Color.fromARGB(179, 255, 255, 255),
         keywordColor: const Color(0xFF569CD6),

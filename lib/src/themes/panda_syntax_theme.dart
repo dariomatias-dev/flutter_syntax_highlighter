@@ -5,6 +5,7 @@ import 'package:flutter_syntax_highlighter/src/syntax_color_schema.dart';
 class PandaSyntaxTheme extends SyntaxColorSchema {
   const PandaSyntaxTheme()
     : super(
+        backgroundColor: const Color(0xFF292A2B),
         baseColor: const Color(0xFFE6E6E6),
         lineNumberColor: const Color(0xFF676B79),
         keywordColor: const Color(0xFFFF75B5),

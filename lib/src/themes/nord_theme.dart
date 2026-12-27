@@ -5,6 +5,7 @@ import 'package:flutter_syntax_highlighter/src/syntax_color_schema.dart';
 class NordTheme extends SyntaxColorSchema {
   const NordTheme()
     : super(
+        backgroundColor: const Color(0xFF2E3440),
         baseColor: const Color(0xFFD8DEE9),
         lineNumberColor: const Color(0xFF4C566A),
         keywordColor: const Color(0xFF81A1C1),

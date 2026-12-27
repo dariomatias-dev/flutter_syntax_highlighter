@@ -4,6 +4,7 @@ import 'package:flutter_syntax_highlighter/src/syntax_color_schema.dart';
 class A11yLightTheme extends SyntaxColorSchema {
   const A11yLightTheme()
     : super(
+        backgroundColor: const Color(0xFFFEFEFE),
         baseColor: const Color(0xFF545454),
         lineNumberColor: const Color(0xFF6f705e),
         keywordColor: const Color(0xFFd91e18),

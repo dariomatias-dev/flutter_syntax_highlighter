@@ -5,6 +5,7 @@ import 'package:flutter_syntax_highlighter/src/syntax_color_schema.dart';
 class SynthWave84Theme extends SyntaxColorSchema {
   const SynthWave84Theme()
     : super(
+        backgroundColor: const Color(0xFF262335),
         baseColor: const Color(0xFFFFFFFF),
         lineNumberColor: const Color(0xFF696472),
         keywordColor: const Color(0xFFFF7EDB),

@@ -5,6 +5,7 @@ import 'package:flutter_syntax_highlighter/src/syntax_color_schema.dart';
 class DraculaTheme extends SyntaxColorSchema {
   const DraculaTheme()
     : super(
+        backgroundColor: const Color(0xFF282A36),
         baseColor: const Color(0xFFF8F8F2),
         lineNumberColor: const Color(0xFF6272A4),
         keywordColor: const Color(0xFFFF79C6),

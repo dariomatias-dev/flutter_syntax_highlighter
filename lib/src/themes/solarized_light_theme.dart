@@ -5,6 +5,7 @@ import 'package:flutter_syntax_highlighter/src/syntax_color_schema.dart';
 class SolarizedLightTheme extends SyntaxColorSchema {
   const SolarizedLightTheme()
     : super(
+        backgroundColor: const Color(0xFFFDF6E3),
         baseColor: const Color(0xFF657b83),
         lineNumberColor: const Color(0xFF93a1a1),
         keywordColor: const Color(0xFF859900),

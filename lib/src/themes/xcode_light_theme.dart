@@ -5,6 +5,7 @@ import 'package:flutter_syntax_highlighter/src/syntax_color_schema.dart';
 class XcodeLightTheme extends SyntaxColorSchema {
   const XcodeLightTheme()
     : super(
+        backgroundColor: const Color(0xFFFFFFFF),
         baseColor: const Color(0xFF333333),
         lineNumberColor: const Color(0xFF7d7d7d),
         keywordColor: const Color(0xFFA31515),

@@ -5,6 +5,7 @@ import 'package:flutter_syntax_highlighter/src/syntax_color_schema.dart';
 class OneDarkProTheme extends SyntaxColorSchema {
   const OneDarkProTheme()
     : super(
+        backgroundColor: const Color(0xFF282C34),
         baseColor: const Color(0xFFABB2BF),
         lineNumberColor: const Color(0xFF5C6370),
         keywordColor: const Color(0xFFC678DD),

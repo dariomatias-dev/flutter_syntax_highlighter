@@ -5,6 +5,7 @@ import 'package:flutter_syntax_highlighter/src/syntax_color_schema.dart';
 class StackOverflowLightTheme extends SyntaxColorSchema {
   const StackOverflowLightTheme()
     : super(
+        backgroundColor: const Color(0xFFF6F6F6),
         baseColor: const Color(0xFF2f3337),
         lineNumberColor: const Color(0xFF959595),
         keywordColor: const Color(0xFF0077aa),

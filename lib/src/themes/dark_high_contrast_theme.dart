@@ -5,6 +5,7 @@ import 'package:flutter_syntax_highlighter/src/syntax_color_schema.dart';
 class DarkHighContrastTheme extends SyntaxColorSchema {
   const DarkHighContrastTheme()
     : super(
+        backgroundColor: const Color(0xFF000000),
         baseColor: const Color(0xFFAEDCFF),
         lineNumberColor: const Color(0xFF9E9E9E),
         keywordColor: const Color(0xFF569CD6),

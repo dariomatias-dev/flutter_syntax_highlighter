@@ -5,6 +5,7 @@ import 'package:flutter_syntax_highlighter/src/syntax_color_schema.dart';
 class GitHubLightTheme extends SyntaxColorSchema {
   const GitHubLightTheme()
     : super(
+        backgroundColor: const Color(0xFFFFFFFF),
         baseColor: const Color(0xFF24292E),
         lineNumberColor: const Color(0xFF6A737D),
         keywordColor: const Color(0xFFD73A49),
