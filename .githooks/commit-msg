@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Enforces Conventional Commits (https://www.conventionalcommits.org).
+
+subject="$(grep -v '^#' "$1" | head -n 1)"
+types='build|chore|ci|docs|feat|fix|perf|refactor|revert|style|test'
+
+# Written by git itself.
+[[ "$subject" =~ ^(Merge|Revert)\  ]] && exit 0
+
+if ! [[ "$subject" =~ ^($types)(\([a-z0-9_-]+\))?!?:\ [^A-Z\ ].*[^.]$ ]] ||
+  ((${#subject} > 72)); then
+  cat >&2 <<MESSAGE
+Invalid commit subject: $subject
+
+  Format:   <type>(<optional scope>): <lowercase subject, no final period>
+  Types:    ${types//|/, }
+  Limit:    72 characters
+  Example:  feat(highlighter): add a copy button
+MESSAGE
+  exit 1
+fi

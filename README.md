@@ -256,26 +256,17 @@ The code uses the platform's monospaced font. Flutter web cannot access system f
 
 ## Contributing
 
-1. Fork the project.
-2. Create a feature branch:
+1. Fork the project and create a branch.
+2. Enable the Git hooks, which check commit messages and run the tests before each push:
 
 ```bash
-git checkout -b feature/AmazingFeature
+git config core.hooksPath .githooks
 ```
 
-3. Commit changes:
+3. Commit your changes following [Conventional Commits](https://www.conventionalcommits.org/), for example `fix(tokenizer): handle nested comments`.
+4. Push the branch and open a Pull Request.
 
-```bash
-git commit -m 'Add some AmazingFeature'
-```
-
-4. Push to branch:
-
-```bash
-git push origin feature/AmazingFeature
-```
-
-5. Open a Pull Request.
+Run `./scripts/check.sh` at any time to run every check.
 
 ## License
 
