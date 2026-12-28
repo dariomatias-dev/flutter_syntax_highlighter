@@ -7,7 +7,7 @@ class LightHighContrastTheme extends SyntaxColorSchema {
     : super(
         backgroundColor: const Color(0xFFFFFFFF),
         baseColor: const Color(0xFF333333),
-        lineNumberColor: const Color(0xFF999999),
+        lineNumberColor: const Color(0xFF6E6E6E),
         keywordColor: const Color(0xFF0000FF),
         specialKeywordColor: const Color(0xFF0000FF),
         storageModifierColor: const Color(0xFFAF00DB),
