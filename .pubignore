@@ -1,0 +1,26 @@
+# A .pubignore replaces the .gitignore beside it, so the entries that matter
+# for publishing are repeated here.
+
+# Generated
+.dart_tool/
+build/
+coverage/
+doc/api/
+/pubspec.lock
+.flutter-plugins
+.flutter-plugins-dependencies
+
+# Local tooling
+.claude/
+.idea/
+.vscode/
+*.iml
+
+# Repository maintenance
+.githooks/
+.github/
+/scripts/
+/PLANO_*.md
+
+# The README loads these from GitHub.
+/screenshots/
