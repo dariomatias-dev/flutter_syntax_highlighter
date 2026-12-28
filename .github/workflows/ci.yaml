@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: ['**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  minimum:
+    name: Minimum Flutter
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          # Keep in sync with the lower bound in pubspec.yaml.
+          flutter-version: 3.32.1
+          cache: true
+      - run: flutter pub get
+      - run: ./scripts/check.sh
+
+  stable:
+    name: Latest stable Flutter
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+      - run: flutter pub get
+      # New SDKs deprecate APIs that the minimum version still requires.
+      - run: flutter analyze --no-fatal-infos
+      - run: flutter test
+      - run: flutter test
+        working-directory: example
+      # Newer SDKs rewrite the lockfile and analysis options, and pub rejects
+      # modified files.
+      - run: git restore .
+      - run: flutter pub publish --dry-run
