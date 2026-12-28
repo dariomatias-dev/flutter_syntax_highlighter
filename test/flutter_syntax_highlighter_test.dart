@@ -363,6 +363,33 @@ void main() {
     expect(await selectAll(tester), 'final x = 1;');
   });
 
+  testWidgets('follows the brightness of the app by default', (tester) async {
+    Future<Set<Color?>> colorsWith(Brightness app, {bool? isDarkMode}) async {
+      await tester.pumpWidget(
+        Theme(
+          data: ThemeData(brightness: app),
+          child: Directionality(
+            textDirection: TextDirection.ltr,
+            child: SyntaxHighlighter(
+              code: '1',
+              isDarkMode: isDarkMode,
+              enableCodeSelection: false,
+            ),
+          ),
+        ),
+      );
+      return _colorsOf(tester);
+    }
+
+    final light = {SyntaxThemes.vsCodeLight.numberColor};
+    final dark = {SyntaxThemes.vsCodeDark.numberColor};
+    expect(await colorsWith(Brightness.light), light);
+    expect(await colorsWith(Brightness.dark), dark);
+    expect(await colorsWith(Brightness.light, isDarkMode: true), dark);
+    expect(await colorsWith(Brightness.dark, isDarkMode: false), light);
+    expect(await colorsWith(Brightness.light), light);
+  });
+
   testWidgets('background is opt-in and rounded', (tester) async {
     final background = find.byWidgetPredicate(
       (w) =>

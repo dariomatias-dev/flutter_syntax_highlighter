@@ -16,7 +16,7 @@ class SyntaxHighlighter extends StatefulWidget {
   const SyntaxHighlighter({
     super.key,
     required this.code,
-    this.isDarkMode = false,
+    this.isDarkMode,
     this.darkColorSchema,
     this.lightColorSchema,
     this.fontSize = 14.0,
@@ -38,8 +38,10 @@ class SyntaxHighlighter extends StatefulWidget {
   /// The Dart/Flutter source code to be highlighted.
   final String code;
 
-  /// Whether to use the dark theme.
-  final bool isDarkMode;
+  /// Whether to use [darkColorSchema] instead of [lightColorSchema].
+  ///
+  /// Defaults to the brightness of the app's [Theme].
+  final bool? isDarkMode;
 
   /// The syntax theme to use when the brightness is dark.
   final SyntaxColorSchema? darkColorSchema;
@@ -115,10 +117,19 @@ class _SyntaxHighlighterState extends State<SyntaxHighlighter> {
   late List<SyntaxToken> _tokens;
   late List<CodeChunk> _chunks;
 
+  /// The colors used in [_chunks], or null when they are outdated.
+  SyntaxColorSchema? _schema;
+
   @override
   void initState() {
     super.initState();
     _tokenize();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _updateSchema();
   }
 
   @override
@@ -127,9 +138,9 @@ class _SyntaxHighlighterState extends State<SyntaxHighlighter> {
 
     if (oldWidget.code != widget.code) {
       _tokenize();
-    } else if (_schemaOf(oldWidget) != _schemaOf(widget)) {
-      _colorize();
+      _schema = null;
     }
+    _updateSchema();
   }
 
   @override
@@ -139,9 +150,19 @@ class _SyntaxHighlighterState extends State<SyntaxHighlighter> {
     super.dispose();
   }
 
-  SyntaxColorSchema _schemaOf(SyntaxHighlighter widget) => widget.isDarkMode
-      ? widget.darkColorSchema ?? SyntaxThemes.vsCodeDark
-      : widget.lightColorSchema ?? SyntaxThemes.vsCodeLight;
+  /// Colors the code again only when the code or its colors change.
+  void _updateSchema() {
+    final isDarkMode =
+        widget.isDarkMode ?? Theme.of(context).brightness == Brightness.dark;
+    final schema = isDarkMode
+        ? widget.darkColorSchema ?? SyntaxThemes.vsCodeDark
+        : widget.lightColorSchema ?? SyntaxThemes.vsCodeLight;
+    if (schema == _schema) return;
+
+    _schema = schema;
+    _chunks = buildCodeChunks(_tokens, schema);
+    _selectionDelegate.update(_displayedCode, _chunks);
+  }
 
   void _tokenize() {
     final code = widget.code.replaceAll('\r\n', '\n');
@@ -150,12 +171,6 @@ class _SyntaxHighlighterState extends State<SyntaxHighlighter> {
         ? code.substring(0, code.length - 1)
         : code;
     _tokens = tokenizeDart(_displayedCode);
-    _colorize();
-  }
-
-  void _colorize() {
-    _chunks = buildCodeChunks(_tokens, _schemaOf(widget));
-    _selectionDelegate.update(_displayedCode, _chunks);
   }
 
   CodeTextMetrics _createMetrics(BuildContext context) {
@@ -193,7 +208,7 @@ class _SyntaxHighlighterState extends State<SyntaxHighlighter> {
 
   @override
   Widget build(BuildContext context) {
-    final schema = _schemaOf(widget);
+    final schema = _schema!;
     final metrics = _createMetrics(context);
     final decoration = CodeLineDecoration(
       metrics: metrics,

@@ -54,7 +54,7 @@ The package supports multiple themes, both light and dark, and allows for custom
 - **Syntax Highlighting:** Automatically formats Dart and Flutter code.
 - **Multiple Themes:** Includes a vast collection of popular themes like Dracula, Nord, Atom One, GitHub, and VSCode.
 - **Customizable Themes:** Define your own color schemes or adapt the existing ones.
-- **Light and Dark Mode:** Separate color schemes selected with `isDarkMode`.
+- **Light and Dark Mode:** Follows the app's theme, or the mode set with `isDarkMode`.
 - **Line Numbers:** Option to show or hide line numbers next to the code.
 - **Code Selection:** Select and copy across multiple lines, preserving line breaks.
 - **Copy Button:** Optional button that copies the whole code.
@@ -236,7 +236,7 @@ The code uses the platform's monospaced font. Flutter web cannot access system f
 | Property            | Type                 | Default                  | Description                                                  |
 | ------------------- | -------------------- | ------------------------ | ------------------------------------------------------------ |
 | code                | String               | –                        | The source code to be displayed.                             |
-| isDarkMode          | bool                 | false                    | Toggles between light and dark mode.                         |
+| isDarkMode          | bool?                | null                     | Selects the dark or light scheme. Follows the app's theme when null. |
 | darkColorSchema     | SyntaxColorSchema?   | SyntaxThemes.vsCodeDark  | Color scheme for dark mode.                                  |
 | lightColorSchema    | SyntaxColorSchema?   | SyntaxThemes.vsCodeLight | Color scheme for light mode.                                 |
 | fontFamily          | String               | 'monospace'              | Font family for the code and line numbers.                   |
