@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/painting.dart';
 import 'package:flutter_syntax_highlighter/src/syntax_color_schema.dart';
 
 class VSCodeDarkTheme extends SyntaxColorSchema {
