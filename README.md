@@ -23,7 +23,7 @@ A widget for syntax highlighting of Dart and Flutter code, with support for ligh
 <img src="https://img.shields.io/pub/v/flutter_syntax_highlighter.svg" alt="Pub Version">
 <img src="https://img.shields.io/pub/likes/flutter_syntax_highlighter" alt="Pub Likes">
 <img src="https://img.shields.io/pub/points/flutter_syntax_highlighter" alt="Pub Points">
-<img src="https://img.shields.io/pub/popularity/flutter_syntax_highlighter" alt="Pub Popularity">
+<img src="https://img.shields.io/pub/dm/flutter_syntax_highlighter" alt="Pub Monthly Downloads">
 </div>
 
 ## Table of Contents
@@ -278,6 +278,6 @@ Developed by **Dário Matias**:
 
 - **Portfolio**: [dariomatias-dev](https://dariomatias-dev.com)
 - **GitHub**: [dariomatias-dev](https://github.com/dariomatias-dev)
-- **Email**: [matiasdario75@gmail.com](mailto:matiasdario75@gmail.com)
+- **Email**: [dariomatias.dev@gmail.com](mailto:dariomatias.dev@gmail.com)
 - **Instagram**: [@dariomatias_dev](https://instagram.com/dariomatias_dev)
 - **LinkedIn**: [linkedin.com/in/dariomatias-dev](https://linkedin.com/in/dariomatias-dev)
