@@ -49,16 +49,13 @@ class SyntaxColorSchema {
   /// Color assigned to line numbers displayed in the side gutter.
   final Color lineNumberColor;
 
-  /// Color for language keywords (e.g., `if`, `for`, `while`, `class`, `void`).
+  /// Color for operator keywords (`as`, `is`, `in`).
   final Color keywordColor;
 
-  /// Color for special keywords that modify control flow.
-  ///
-  /// Examples: `return`, `await`, `yield`, `break`.
-  /// Can match [keywordColor] if the theme does not differentiate.
+  /// Color for declaration keywords (e.g., `class`, `final`, `import`, `void`).
   final Color specialKeywordColor;
 
-  /// Color applied to storage modifiers (e.g., `const`, `final`, `static`).
+  /// Color for control-flow keywords (e.g., `if`, `for`, `return`, `await`).
   final Color storageModifierColor;
 
   /// Color for type names, including native types and user-defined classes
