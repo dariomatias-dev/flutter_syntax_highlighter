@@ -7,6 +7,13 @@ topics:
   - syntax-highlighting
   - code
   - widget
+screenshots:
+  - description: The Dracula theme.
+    path: screenshots/dracula.jpg
+  - description: The GitHub Light theme.
+    path: screenshots/github_light.jpg
+  - description: The Night Owl theme.
+    path: screenshots/night_owl.jpg
 
 environment:
   sdk: ^3.8.1

@@ -22,5 +22,9 @@ doc/api/
 /scripts/
 /PLANO_*.md
 
-# The README loads these from GitHub.
-/screenshots/
+# Shown on GitHub. Only the screenshots listed in pubspec.yaml are published.
+/docs/
+/screenshots/*
+!/screenshots/dracula.jpg
+!/screenshots/github_light.jpg
+!/screenshots/night_owl.jpg
