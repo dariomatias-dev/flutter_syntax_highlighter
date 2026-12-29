@@ -4,7 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-dart format --output=none --set-exit-if-changed lib test example/lib example/test
+dart format --output=none --set-exit-if-changed lib test example/lib \
+  example/test example/integration_test
 flutter analyze
 flutter test
 (cd example && flutter test)
