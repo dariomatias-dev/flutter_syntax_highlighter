@@ -1,124 +1,98 @@
 <br>
 <div align="center">
-<img src="https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter">
-<img src="https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white" alt="Dart">
+  <img src="https://img.shields.io/badge/Flutter-02569B?style=for-the-badge&logo=flutter&logoColor=white" alt="Flutter">
+  <img src="https://img.shields.io/badge/Dart-0175C2?style=for-the-badge&logo=dart&logoColor=white" alt="Dart">
 </div>
 <br>
 
-# <div align="center">Flutter Syntax Highlighter</div>
+<p align="center">
+  <strong>Language:</strong>
+  <strong>English</strong> | <a href="README.es.md">Español</a> | <a href="README.pt-BR.md">Português (BR)</a>
+</p>
+
+<h1 align="center">Flutter Syntax Highlighter</h1>
 
 <p align="center">
-A widget for syntax highlighting of Dart and Flutter code, with support for light and dark themes, line numbers, and code selection.
-<br>
-<a href="#about-the-project"><strong>Explore the docs »</strong></a>
-<br><br>
-<a href="https://pub.dev/packages/flutter_syntax_highlighter">View on pub.dev</a>
-·
-<a href="https://github.com/dariomatias-dev/flutter_syntax_highlighter/issues">Report Bug</a>
-·
-<a href="https://github.com/dariomatias-dev/flutter_syntax_highlighter/issues">Request Feature</a>
+  A Flutter widget that displays Dart and Flutter code with syntax highlighting, themes, line numbers and text selection.
+  <br>
+  <a href="#about-the-project"><strong>Explore the docs »</strong></a>
+  <br><br>
+  <a href="https://pub.dev/packages/flutter_syntax_highlighter">View on pub.dev</a>
+  ·
+  <a href="https://dariomatias-dev.github.io/flutter_syntax_highlighter/">Live Demo</a>
+  ·
+  <a href="https://github.com/dariomatias-dev/flutter_syntax_highlighter/issues">Report Bug</a>
+  ·
+  <a href="https://github.com/dariomatias-dev/flutter_syntax_highlighter/issues">Request Feature</a>
 </p>
 
 <div align="center">
-<img src="https://img.shields.io/pub/v/flutter_syntax_highlighter.svg" alt="Pub Version">
-<img src="https://img.shields.io/pub/likes/flutter_syntax_highlighter" alt="Pub Likes">
-<img src="https://img.shields.io/pub/points/flutter_syntax_highlighter" alt="Pub Points">
-<img src="https://img.shields.io/pub/dm/flutter_syntax_highlighter" alt="Pub Monthly Downloads">
+  <a href="https://pub.dev/packages/flutter_syntax_highlighter"><img src="https://img.shields.io/pub/v/flutter_syntax_highlighter.svg" alt="pub.dev version"></a>
+  <a href="https://pub.dev/packages/flutter_syntax_highlighter/score"><img src="https://img.shields.io/pub/likes/flutter_syntax_highlighter" alt="pub.dev likes"></a>
+  <a href="https://pub.dev/packages/flutter_syntax_highlighter/score"><img src="https://img.shields.io/pub/points/flutter_syntax_highlighter" alt="pub.dev points"></a>
+  <a href="https://pub.dev/packages/flutter_syntax_highlighter/score"><img src="https://img.shields.io/pub/dm/flutter_syntax_highlighter" alt="pub.dev monthly downloads"></a>
+  <a href="https://github.com/dariomatias-dev/flutter_syntax_highlighter/actions/workflows/ci.yaml"><img src="https://github.com/dariomatias-dev/flutter_syntax_highlighter/actions/workflows/ci.yaml/badge.svg?branch=main" alt="CI status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/dariomatias-dev/flutter_syntax_highlighter" alt="License: MIT"></a>
 </div>
 
 ## Table of Contents
 
-- [About The Project](#about-the-project)
+- [About the Project](#about-the-project)
+- [Preview](#preview)
 - [Features](#features)
-- [Built With](#built-with)
-- [Screenshots](#screenshots)
 - [Getting Started](#getting-started)
+  - [Requirements](#requirements)
+  - [Installation](#installation)
 - [Usage](#usage)
   - [Basic Usage](#basic-usage)
   - [Code Block Appearance](#code-block-appearance)
-  - [Using Custom Themes](#using-custom-themes)
+  - [Custom Themes](#custom-themes)
   - [Fonts](#fonts)
 - [Properties](#properties)
 - [Contributing](#contributing)
 - [License](#license)
 - [Author](#author)
 
-## About The Project
+## About the Project
 
-Flutter Syntax Highlighter is a widget designed to display Dart and Flutter code blocks cleanly and legibly within a Flutter application. It formats the code with appropriate colors and styles, simulating the appearance of a professional code editor.
+Flutter Syntax Highlighter displays Dart and Flutter code inside an app, as a code editor would. It suits tutorials, documentation and any screen that shows source code.
 
-The package supports multiple themes, both light and dark, and allows for customizations such as displaying line numbers and enabling text selection, making it ideal for tutorials, documentation, or any app that needs to present source code elegantly.
+It focuses on Dart only. That lets it handle details that generic highlighters often miss, such as nested interpolations, raw strings and words that are keywords only in some positions.
+
+## Preview
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/dracula.jpg" alt="Dracula" width="270">
+  <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/github_light.jpg" alt="GitHub Light" width="270">
+  <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/night_owl.jpg" alt="Night Owl" width="270">
+</p>
+
+See [all 27 themes](docs/themes.md), or [try them in the browser](https://dariomatias-dev.github.io/flutter_syntax_highlighter/).
 
 ## Features
 
-- **Syntax Highlighting:** Automatically formats Dart and Flutter code.
-- **Multiple Themes:** Includes a vast collection of popular themes like Dracula, Nord, Atom One, GitHub, and VSCode.
-- **Customizable Themes:** Define your own color schemes or adapt the existing ones.
-- **Light and Dark Mode:** Follows the app's theme, or the mode set with `isDarkMode`.
-- **Line Numbers:** Option to show or hide line numbers next to the code.
-- **Code Selection:** Select and copy across multiple lines, preserving line breaks.
-- **Copy Button:** Optional button that copies the whole code.
-- **Highlighted Lines:** Draw attention to specific lines.
-- **Line Wrapping:** Wrap long lines or scroll them horizontally.
-- **Easy to Use:** Simple integration with a single widget.
-
-## Built With
-
-- **[Flutter](https://flutter.dev/)** – A UI toolkit by Google for building beautiful, natively compiled applications for mobile, web, and desktop from a single codebase.
-- **[Dart](https://dart.dev/)** – The programming language used for Flutter, optimized for building fast apps on any platform.
-
-## Screenshots
-
-Below you can find previews for all the themes provided by the package:
-
-| Theme 1 | Theme 2 | Theme 3 |
-|---------|---------|---------|
-| <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/a11y_light.jpg" width="300" /> | <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/a11y_dark.jpg" width="300" /> | <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/android_studio_light.jpg" width="300" /> |
-| **A11y Light** | **A11y Dark** | **Android Studio Light** |
-
-| Theme 4 | Theme 5 | Theme 6 |
-|---------|---------|---------|
-| <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/android_studio_dark.jpg" width="300" /> | <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/atom_one_light.jpg" width="300" /> | <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/atom_one_dark.jpg" width="300" /> |
-| **Android Studio Dark** | **Atom One Light** | **Atom One Dark** |
-
-| Theme 7 | Theme 8 | Theme 9 |
-|---------|---------|---------|
-| <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/cobalt2.jpg" width="300" /> | <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/dark_high_contrast.jpg" width="300" /> | <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/dracula.jpg" width="300" /> |
-| **Cobalt2** | **Dark High Contrast** | **Dracula** |
-
-| Theme 10 | Theme 11 | Theme 12 |
-|----------|----------|----------|
-| <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/github_light.jpg" width="300" /> | <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/github_dark.jpg" width="300" /> | <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/light_high_contrast.jpg" width="300" /> |
-| **GitHub Light** | **GitHub Dark** | **Light High Contrast** |
-
-| Theme 13 | Theme 14 | Theme 15 |
-|----------|----------|----------|
-| <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/material_oceanic.jpg" width="300" /> | <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/monokai.jpg" width="300" /> | <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/night_owl.jpg" width="300" /> |
-| **Material Oceanic** | **Monokai** | **Night Owl** |
-
-| Theme 16 | Theme 17 | Theme 18 |
-|----------|----------|----------|
-| <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/nord.jpg" width="300" /> | <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/one_dark_pro.jpg" width="300" /> | <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/panda_syntax.jpg" width="300" /> |
-| **Nord** | **One Dark Pro** | **Panda Syntax** |
-
-| Theme 19 | Theme 20 | Theme 21 |
-|----------|----------|----------|
-| <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/solarized_light.jpg" width="300" /> | <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/solarized_dark.jpg" width="300" /> | <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/stack_overflow_light.jpg" width="300" /> |
-| **Solarized Light** | **Solarized Dark** | **StackOverflow Light** |
-
-| Theme 22 | Theme 23 | Theme 24 |
-|----------|----------|----------|
-| <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/stack_overflow_dark.jpg" width="300" /> | <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/synthwave84.jpg" width="300" /> | <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/vs_code_light.jpg" width="300" /> |
-| **StackOverflow Dark** | **SynthWave84** | **VSCode Light** |
-
-| Theme 25 | Theme 26 | Theme 27 |
-|----------|----------|----------|
-| <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/vs_code_dark.jpg" width="300" /> | <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/xcode_light.jpg" width="300" /> | <img src="https://raw.githubusercontent.com/dariomatias-dev/flutter_syntax_highlighter/refs/heads/main/screenshots/xcode_dark.jpg" width="300" /> |
-| **VSCode Dark** | **Xcode Light** | **Xcode Dark** |
+- Selection across multiple lines that copies the original code, with its line breaks
+- 27 themes, such as Dracula, Nord, GitHub and VS Code, including accessible and high contrast ones
+- Custom themes, created from scratch or adapted from an existing one
+- Light and dark mode, following the app's theme or set manually
+- Line numbers that stay aligned when long lines wrap
+- Line wrapping or horizontal scrolling
+- Highlighted lines
+- Optional copy button, background, padding and rounded corners
+- Fast rendering of code with thousands of lines
 
 ## Getting Started
 
-To install the package, run the following command in your project terminal:
+### Requirements
+
+| Requirement | Version         |
+| ----------- | --------------- |
+| Flutter     | 3.32.1 or later |
+| Dart        | 3.8.1 or later  |
+
+### Installation
+
+Add the package to your project:
 
 ```bash
 flutter pub add flutter_syntax_highlighter
@@ -168,7 +142,7 @@ class MyApp extends StatelessWidget {
 
 Use a raw string (`r'''...'''`) for code that contains `$` or `\`.
 
-See the [example app](example/lib/main.dart) for the available options.
+See the [example app](example/lib/main.dart) for more options.
 
 ### Code Block Appearance
 
@@ -187,7 +161,7 @@ SyntaxHighlighter(
 )
 ```
 
-### Using Custom Themes
+### Custom Themes
 
 Adapt an existing theme with `copyWith`:
 
@@ -233,35 +207,35 @@ The code uses the platform's monospaced font. Flutter web cannot access system f
 
 ## Properties
 
-| Property            | Type                 | Default                  | Description                                                  |
-| ------------------- | -------------------- | ------------------------ | ------------------------------------------------------------ |
-| code                | String               | –                        | The source code to be displayed.                             |
+| Property            | Type                 | Default                  | Description                                                          |
+| ------------------- | -------------------- | ------------------------ | -------------------------------------------------------------------- |
+| code                | String               | -                        | The source code to display. Required.                                |
 | isDarkMode          | bool?                | null                     | Selects the dark or light scheme. Follows the app's theme when null. |
-| darkColorSchema     | SyntaxColorSchema?   | SyntaxThemes.vsCodeDark  | Color scheme for dark mode.                                  |
-| lightColorSchema    | SyntaxColorSchema?   | SyntaxThemes.vsCodeLight | Color scheme for light mode.                                 |
-| fontFamily          | String               | 'monospace'              | Font family for the code and line numbers.                   |
-| fontSize            | double               | 14.0                     | Font size for the code text.                                 |
-| lineHeight          | double               | 1.35                     | Height of each line of code.                                 |
-| softWrap            | bool                 | true                     | Wraps long lines. When false, the code scrolls horizontally. |
-| showLineNumbers     | bool                 | true                     | Displays line numbers next to the code.                      |
-| lineNumberOffset    | int                  | 1                        | The starting number for line count.                          |
-| maxCharCount        | int?                 | null                     | Number of digits to reserve for line numbers.                |
-| highlightedLines    | Set\<int\>           | {}                       | Displayed numbers of the lines to emphasize.                 |
-| enableCodeSelection | bool                 | true                     | Allows selection of the displayed text.                      |
-| showCopyButton      | bool                 | false                    | Shows a button that copies the whole code.                   |
-| onCopied            | VoidCallback?        | null                     | Called after the copy button is used.                        |
-| showBackground      | bool                 | false                    | Paints the theme's background color.                         |
-| padding             | EdgeInsetsGeometry   | EdgeInsets.zero          | Space around the code.                                       |
-| borderRadius        | BorderRadiusGeometry | BorderRadius.zero        | Corner radius of the background.                             |
+| darkColorSchema     | SyntaxColorSchema?   | SyntaxThemes.vsCodeDark  | Color scheme for dark mode.                                          |
+| lightColorSchema    | SyntaxColorSchema?   | SyntaxThemes.vsCodeLight | Color scheme for light mode.                                         |
+| fontFamily          | String               | 'monospace'              | Font family of the code and line numbers.                            |
+| fontSize            | double               | 14.0                     | Font size of the code and line numbers.                              |
+| lineHeight          | double               | 1.35                     | Height of each line, as a multiple of the font size.                 |
+| softWrap            | bool                 | true                     | Wraps long lines. When false, the code scrolls horizontally.         |
+| showLineNumbers     | bool                 | true                     | Shows the line numbers.                                              |
+| lineNumberOffset    | int                  | 1                        | Number of the first line.                                            |
+| maxCharCount        | int?                 | null                     | Number of digits to reserve for line numbers.                        |
+| highlightedLines    | Set\<int\>           | {}                       | Numbers of the lines to highlight, as displayed.                     |
+| enableCodeSelection | bool                 | true                     | Allows selecting and copying the code.                               |
+| showCopyButton      | bool                 | false                    | Shows a button that copies the whole code.                           |
+| onCopied            | VoidCallback?        | null                     | Called after the copy button is used.                                |
+| showBackground      | bool                 | false                    | Paints the theme's background color.                                 |
+| padding             | EdgeInsetsGeometry   | EdgeInsets.zero          | Space around the code.                                               |
+| borderRadius        | BorderRadiusGeometry | BorderRadius.zero        | Corner radius of the background.                                     |
 
 ## Contributing
 
 1. Fork the project and create a branch.
 2. Enable the Git hooks, which check commit messages and run the tests before each push:
 
-```bash
-git config core.hooksPath .githooks
-```
+   ```bash
+   git config core.hooksPath .githooks
+   ```
 
 3. Commit your changes following [Conventional Commits](https://www.conventionalcommits.org/), for example `fix(tokenizer): handle nested comments`.
 4. Push the branch and open a Pull Request.
@@ -270,7 +244,7 @@ Run `./scripts/check.sh` at any time to run every check.
 
 ## License
 
-Distributed under the **MIT License**. See the [LICENSE](LICENSE) file for more information.
+Distributed under the MIT License. See the [LICENSE](LICENSE) file for more information.
 
 ## Author
 
