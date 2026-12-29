@@ -487,4 +487,44 @@ void main() {
       );
     }
   });
+
+  testWidgets('estimated sizes match the layout', (tester) async {
+    for (final (code, softWrap) in [
+      ('final a = 1;\nb', false),
+      ('final a = 1;\nb', true),
+      ('', true),
+    ]) {
+      await tester.pumpWidget(
+        _app(
+          SyntaxHighlighter(
+            code: code,
+            softWrap: softWrap,
+            enableCodeSelection: false,
+          ),
+        ),
+      );
+      for (final chunk in _chunks(tester)) {
+        final size = chunk.size;
+        final reason = '"$code", softWrap: $softWrap';
+        expect(chunk.getDryLayout(chunk.constraints), size, reason: reason);
+        expect(chunk.getMinIntrinsicHeight(size.width), size.height);
+        expect(chunk.getMaxIntrinsicHeight(size.width), size.height);
+        expect(
+          chunk.getMinIntrinsicWidth(double.infinity),
+          lessThanOrEqualTo(chunk.getMaxIntrinsicWidth(double.infinity)),
+        );
+      }
+    }
+  });
+
+  testWidgets('fits its content inside IntrinsicWidth', (tester) async {
+    await tester.pumpWidget(
+      _app(const IntrinsicWidth(child: SyntaxHighlighter(code: 'abc\nabcdef'))),
+    );
+    // One digit, the gap after it, and the longest line.
+    expect(
+      tester.getSize(find.byType(SyntaxHighlighter)).width,
+      _glyph + 8 + 6 * _glyph,
+    );
+  });
 }
