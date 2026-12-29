@@ -47,12 +47,33 @@ class _CounterPageState extends State<CounterPage> {
 ''';
 
 const themes = <String, SyntaxColorSchema>{
-  'VS Code Light': SyntaxThemes.vsCodeLight,
-  'VS Code Dark': SyntaxThemes.vsCodeDark,
+  'A11y Dark': SyntaxThemes.a11yDark,
+  'A11y Light': SyntaxThemes.a11yLight,
+  'Android Studio Dark': SyntaxThemes.androidstudioDark,
+  'Android Studio Light': SyntaxThemes.androidstudioLight,
+  'Atom One Dark': SyntaxThemes.atomOneDark,
+  'Atom One Light': SyntaxThemes.atomOneLight,
+  'Cobalt2': SyntaxThemes.cobalt2,
+  'Dark High Contrast': SyntaxThemes.darkHighContrast,
   'Dracula': SyntaxThemes.dracula,
+  'GitHub Dark': SyntaxThemes.githubDark,
   'GitHub Light': SyntaxThemes.githubLight,
+  'Light High Contrast': SyntaxThemes.lightHighContrast,
+  'Material Oceanic': SyntaxThemes.materialOceanic,
+  'Monokai': SyntaxThemes.monokai,
+  'Night Owl': SyntaxThemes.nightOwl,
   'Nord': SyntaxThemes.nord,
+  'One Dark Pro': SyntaxThemes.oneDarkPro,
+  'Panda Syntax': SyntaxThemes.pandaSyntax,
+  'Solarized Dark': SyntaxThemes.solarizedDark,
   'Solarized Light': SyntaxThemes.solarizedLight,
+  'Stack Overflow Dark': SyntaxThemes.stackoverflowDark,
+  'Stack Overflow Light': SyntaxThemes.stackoverflowLight,
+  "SynthWave '84": SyntaxThemes.synthwave84,
+  'VS Code Dark': SyntaxThemes.vsCodeDark,
+  'VS Code Light': SyntaxThemes.vsCodeLight,
+  'Xcode Dark': SyntaxThemes.xcodeDark,
+  'Xcode Light': SyntaxThemes.xcodeLight,
 };
 
 class MyApp extends StatefulWidget {
@@ -65,7 +86,7 @@ class MyApp extends StatefulWidget {
 class _MyAppState extends State<MyApp> {
   final _messengerKey = GlobalKey<ScaffoldMessengerState>();
 
-  String _theme = themes.keys.first;
+  String _theme = 'Dracula';
   bool _showLineNumbers = true;
   bool _enableCodeSelection = true;
   bool _softWrap = true;
@@ -139,6 +160,8 @@ class _MyAppState extends State<MyApp> {
               SyntaxHighlighter(
                 code: sampleCode,
                 lightColorSchema: themes[_theme],
+                isDarkMode: false,
+                fontFamily: 'JetBrains Mono',
                 fontSize: _fontSize,
                 showLineNumbers: _showLineNumbers,
                 enableCodeSelection: _enableCodeSelection,

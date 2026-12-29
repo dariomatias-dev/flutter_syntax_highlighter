@@ -1,11 +1,11 @@
 {
-    "name": "example",
-    "short_name": "example",
+    "name": "Flutter Syntax Highlighter",
+    "short_name": "Syntax Highlighter",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "Interactive demo of the flutter_syntax_highlighter package.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
